@@ -1,0 +1,1 @@
+** Location widget with petite-vue and pico-css

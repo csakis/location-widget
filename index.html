@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <link rel="stylesheet" href="css/bulma.min.css">
+  <title>Location</title>
+</head>
+<body>
+<main class="container mt-5">
+  <div id="location">
+    <legend class="is-size-3">Location</legend>
+    <div class="mt-2 control is-flex" style="gap: 4rem;">
+      <div class="is-flex is-flex-direction-column">
+        <label class="ml-3">
+          <input type="radio" name="format" value="Deg" v-model="format">
+          Latitude/Longitude
+        </label>
+        <div class="mt-2 select is-primary">
+          <select id="latlon-format" :disabled="format !== 'Deg'" v-model="degFormat">
+            <option value="" disabled selected>Select Lat/Lon format</option>
+            <option value="DD">(DD) Decimal Degrees</option>
+            <option value="DMM">(DMM) Degrees Decimal Minutes</option>
+            <option value="DMS">(DMS) Degrees Minutes Seconds</option>
+          </select>
+        </div>
+        <!-- Updated radio group with disabled attribute -->
+        <div class="mt-3 is-flex is-flex-direction-column" :class="{ 'is-hidden': format !== 'Deg' }">
+          <label class="has-text-weight-bold mb-2">Coordinate Style:</label>
+          <label class="ml-3" :class="{ 'has-text-grey': format !== 'Deg' }">
+            <input type="radio" name="coordStyle" value="absolute" v-model="coordStyle" :disabled="format !== 'Deg'">
+            Absolute Numbers (±)
+          </label>
+          <label class="ml-3" :class="{ 'has-text-grey': format !== 'Deg' }">
+            <input type="radio" name="coordStyle" value="cardinal" v-model="coordStyle" :disabled="format !== 'Deg'">
+            Cardinal Directions (N/S, E/W)
+          </label>
+        </div>
+      </div>
+      <div class="is-flex is-flex-direction-column" style="gap:1rem;">
+        <label>
+          <input type="radio" name="format" value="UTM" v-model="format" @click="degFormat=''"/>
+          <span>UTM</span>
+        </label>
+        <label>
+          <input type="radio" name="format" value="MGRS" v-model="format" @click="degFormat=''"/>
+          <span>MGRS</span>
+        </label>
+      </div>
+    </div>
+    <div class="mt-4">
+      <div class="field">
+        <label class="label">{{format}} Coordinates</label>
+        
+        <!-- Lat/Lon inputs -->
+        <div v-if="format === 'Deg'" class="field">
+          <!-- Combined Lat/Lon row -->
+          <div class="is-flex" style="gap: 1rem;">
+            <!-- Latitude group -->
+            <div class="field-group is-flex-grow-1">
+              <label class="label is-small">Latitude</label>
+              <div class="control is-flex" style="gap: 0.25rem;">
+                <input 
+                  class="input"
+                  type="text" 
+                  :placeholder="getLatitudePlaceholder()"
+                  :data-mask="getLatitudeMask()"
+                  v-model="latValue"
+                  :disabled="!degFormat">
+                <button 
+                  v-if="coordStyle === 'cardinal'"
+                  class="button"
+                  @click="toggleLatDirection"
+                  :disabled="!degFormat">
+                  {{latDirection}}
+                </button>
+              </div>
+            </div>
+
+            <!-- Longitude group -->
+            <div class="field-group is-flex-grow-1">
+              <label class="label is-small">Longitude</label>
+              <div class="control is-flex" style="gap: 0.25rem;">
+                <input 
+                  class="input"
+                  type="text" 
+                  :placeholder="getLongitudePlaceholder()"
+                  :data-mask="getLongitudeMask()"
+                  v-model="lonValue"
+                  :disabled="!degFormat">
+                <button 
+                  v-if="coordStyle === 'cardinal'"
+                  class="button"
+                  @click="toggleLonDirection"
+                  :disabled="!degFormat">
+                  {{lonDirection}}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p class="help mt-2" v-if="!degFormat">Please select a coordinate format first</p>
+          <p class="help mt-2" v-else>
+            Enter coordinates in {{degFormat}} format:
+            <span v-if="degFormat === 'DD'">
+              {{ coordStyle === 'absolute' ? 'Decimal Degrees (±DD.DDDDDD)' : 'Decimal Degrees (DD.DDDDDD°)' }}
+            </span>
+            <span v-else-if="degFormat === 'DMS'">
+              {{ coordStyle === 'absolute' ? 'Degrees Minutes Seconds (±DD° MM\' SS.SS")' : 'Degrees Minutes Seconds (DD° MM\' SS.SS")' }}
+            </span>
+            <span v-else-if="degFormat === 'DMM'">
+              {{ coordStyle === 'absolute' ? 'Degrees Decimal Minutes (±DD° MM.MMM\')' : 'Degrees Decimal Minutes (DD° MM.MMM\')' }}
+            </span>
+          </p>
+        </div>
+
+        <!-- UTM input -->
+        <div v-else-if="format === 'UTM'" class="control">
+          <input 
+            class="input" 
+            type="text" 
+            :placeholder="formats.UTM.placeholder"
+            :data-mask="formats.UTM.mask"
+            v-model="coordinateValue">
+          <p class="help">Enter coordinates in UTM format (Zone Number + Letter, Easting, Northing)</p>
+        </div>
+
+        <!-- MGRS input -->
+        <div v-else-if="format === 'MGRS'" class="control">
+          <input 
+            class="input" 
+            type="text" 
+            :placeholder="formats.MGRS.placeholder"
+            :data-mask="formats.MGRS.mask"
+            v-model="coordinateValue">
+          <p class="help">Enter coordinates in MGRS format (Grid Zone, Square Identifier, Easting, Northing)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="js/petite-vue.min.js"></script>
+<script>
+    PetiteVue.createApp({
+        format: "Deg",
+        degFormat: "",
+        coordStyle: "absolute",
+        hasError: false,
+        error: "",
+        latValue: "",
+        lonValue: "",
+        latDirection: "N",
+        lonDirection: "E",
+        coordinateValue: "", // for UTM/MGRS
+        formats: {
+            DD: {
+                absolute: {
+                    mask: "±99.999999",
+                    latPlaceholder: "e.g., +37.7749",
+                    lonPlaceholder: "e.g., -122.4194"
+                },
+                cardinal: {
+                    mask: "99.999999",
+                    latPlaceholder: "e.g., 37.7749",
+                    lonPlaceholder: "e.g., 122.4194"
+                }
+            },
+            DMS: {
+                absolute: {
+                    mask: "±99° 99' 99.99\"",
+                    latPlaceholder: "e.g., +37° 46' 29.64\"",
+                    lonPlaceholder: "e.g., -122° 25' 09.84\""
+                },
+                cardinal: {
+                    mask: "99° 99' 99.99\"",
+                    latPlaceholder: "e.g., 37° 46' 29.64\"",
+                    lonPlaceholder: "e.g., 122° 25' 09.84\""
+                }
+            },
+            DMM: {
+                absolute: {
+                    mask: "±99° 99.999'",
+                    latPlaceholder: "e.g., +37° 46.494'",
+                    lonPlaceholder: "e.g., -122° 25.164'"
+                },
+                cardinal: {
+                    mask: "99° 99.999'",
+                    latPlaceholder: "e.g., 37° 46.494'",
+                    lonPlaceholder: "e.g., 122° 25.164'"
+                }
+            },
+            UTM: { 
+                mask: "99[A-Z] 999999 9999999", 
+                placeholder: "e.g., 13T 500000 4320000" 
+            },
+            MGRS: { 
+                mask: "99[A-Z] [A-Z]{2} 99999 99999", 
+                placeholder: "e.g., 13T VL 12345 67890" 
+            }
+        },
+        getLatitudeMask() {
+            if (!this.degFormat) return "";
+            return this.formats[this.degFormat][this.coordStyle].mask;
+        },
+        getLongitudeMask() {
+            if (!this.degFormat) return "";
+            return this.formats[this.degFormat][this.coordStyle].mask;
+        },
+        getLatitudePlaceholder() {
+            if (!this.degFormat) return "Please select a coordinate format";
+            return this.formats[this.degFormat][this.coordStyle].latPlaceholder;
+        },
+        getLongitudePlaceholder() {
+            if (!this.degFormat) return "Please select a coordinate format";
+            return this.formats[this.degFormat][this.coordStyle].lonPlaceholder;
+        },
+        toggleLatDirection() {
+            this.latDirection = this.latDirection === 'N' ? 'S' : 'N';
+        },
+        toggleLonDirection() {
+            this.lonDirection = this.lonDirection === 'E' ? 'W' : 'E';
+        }
+    }).mount('#location')
+</script>
+</html>
