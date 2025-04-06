@@ -13,7 +13,7 @@
     <main class="container mt-5">
         <div id="location" style="max-width: 600px; margin: auto;">
             <legend class="is-size-3">Location</legend>
-            <div class="mt-2 control is-flex  is-justify-content-space-between" style="gap: 2rem;">
+            <div class="mt-2 control is-flex is-justify-content-space-between" style="gap: 2rem;">
                 <div class="is-flex is-flex-direction-column">
                     <label class="mb-2">
                         <input type="radio" name="format" value="deg" v-model="format">
@@ -61,27 +61,83 @@
                             <!-- Latitude group -->
                             <div class="field-group is-flex-grow-1">
                                 <label class="label is-small">Latitude</label>
-                                <div class="control is-flex" style="gap: 0.25rem;">
-                                    <input class="input" type="text" :placeholder="getPlaceholder('lat')" v-model="latValue"
-                                        :disabled="!degFormat">
-                                    <button v-if="coordStyle === 'cardinal'" class="button" @click="toggleLatDirection"
-                                        :disabled="!degFormat">
-                                        {{latDirection}}
-                                    </button>
+                                <div class="control">
+                                    <!-- DD format -->
+                                    <div v-if="degFormat === 'DD'" class="is-flex" style="gap: 0.25rem;">
+                                        <input class="input" type="text" :placeholder="getPlaceholder('lat')" v-model="latValue">
+                                        <button v-if="coordStyle === 'cardinal'" class="button" @click="toggleLatDirection">
+                                            {{latDirection}}
+                                        </button>
+                                    </div>
+
+                                    <!-- DMM format -->
+                                    <div v-else-if="degFormat === 'DMM'" class="is-flex align-items-center" style="gap: 0.5rem;">
+                                        <input class="input" type="text" placeholder="37" style="width: 4rem;" v-model="latDeg">
+                                        <span>°</span>
+                                        <input class="input" type="text" placeholder="46.494" style="width: 6rem;"
+                                            v-model="latMin">
+                                        <span>'</span>
+                                        <button v-if="coordStyle === 'cardinal'" class="button" @click="toggleLatDirection">
+                                            {{latDirection}}
+                                        </button>
+                                    </div>
+
+                                    <!-- DMS format -->
+                                    <div v-else-if="degFormat === 'DMS'" class="is-flex align-items-center" style="gap: 0.5rem;">
+                                        <input class="input" type="text" placeholder="37" style="width: 4rem;" v-model="latDeg">
+                                        <span>°</span>
+                                        <input class="input" type="text" placeholder="46" style="width: 4rem;" v-model="latMin">
+                                        <span>'</span>
+                                        <input class="input" type="text" placeholder="29.64" style="width: 5rem;"
+                                            v-model="latSec">
+                                        <span>"</span>
+                                        <button v-if="coordStyle === 'cardinal'" class="button" @click="toggleLatDirection">
+                                            {{latDirection}}
+                                        </button>
+                                    </div>
                                 </div>
+                                <p class="help is-danger">{{errors.lat}}</p>
                             </div>
 
                             <!-- Longitude group -->
                             <div class="field-group is-flex-grow-1">
                                 <label class="label is-small">Longitude</label>
-                                <div class="control is-flex" style="gap: 0.25rem;">
-                                    <input class="input" type="text" :placeholder="getPlaceholder('lon')" v-model="lonValue"
-                                        :disabled="!degFormat">
-                                    <button v-if="coordStyle === 'cardinal'" class="button" @click="toggleLonDirection"
-                                        :disabled="!degFormat">
-                                        {{lonDirection}}
-                                    </button>
+                                <div class="control">
+                                    <!-- DD format -->
+                                    <div v-if="degFormat === 'DD'" class="is-flex" style="gap: 0.25rem;">
+                                        <input class="input" type="text" :placeholder="getPlaceholder('lon')" v-model="lonValue">
+                                        <button v-if="coordStyle === 'cardinal'" class="button" @click="toggleLonDirection">
+                                            {{lonDirection}}
+                                        </button>
+                                    </div>
+
+                                    <!-- DMM format -->
+                                    <div v-else-if="degFormat === 'DMM'" class="is-flex align-items-center" style="gap: 0.5rem;">
+                                        <input class="input" type="text" placeholder="122" style="width: 4rem;" v-model="lonDeg">
+                                        <span>°</span>
+                                        <input class="input" type="text" placeholder="25.164" style="width: 6rem;"
+                                            v-model="lonMin">
+                                        <span>'</span>
+                                        <button v-if="coordStyle === 'cardinal'" class="button" @click="toggleLonDirection">
+                                            {{lonDirection}}
+                                        </button>
+                                    </div>
+
+                                    <!-- DMS format -->
+                                    <div v-else-if="degFormat === 'DMS'" class="is-flex align-items-center" style="gap: 0.5rem;">
+                                        <input class="input" type="text" placeholder="122" style="width: 4rem;" v-model="lonDeg">
+                                        <span>°</span>
+                                        <input class="input" type="text" placeholder="25" style="width: 4rem;" v-model="lonMin">
+                                        <span>'</span>
+                                        <input class="input" type="text" placeholder="09.84" style="width: 5rem;"
+                                            v-model="lonSec">
+                                        <span>"</span>
+                                        <button v-if="coordStyle === 'cardinal'" class="button" @click="toggleLonDirection">
+                                            {{lonDirection}}
+                                        </button>
+                                    </div>
                                 </div>
+                                <p class="help is-danger">{{errors.lon}}</p>
                             </div>
                         </div>
 
@@ -103,15 +159,17 @@
                     </div>
 
                     <!-- UTM input -->
-                    <div v-else-if="format === 'utm'" class="control">
+                    <div v-else-if="format === 'utm'" class="control" style="width: 100%;">
                         <input class="input" type="text" :placeholder="getPlaceholder('utm')" v-model="coordinateValue">
                         <p class="help">Enter coordinates in UTM format (Zone Number + Letter, Easting, Northing)</p>
+                        <p class="help is-danger">{{errors.utm}}</p>
                     </div>
 
                     <!-- MGRS input -->
-                    <div v-else-if="format === 'mgrs'" class="control">
+                    <div v-else-if="format === 'mgrs'" class="control" style="width: 100%;">
                         <input class="input" type="text" :placeholder="getPlaceholder('mgrs')" v-model="coordinateValue">
                         <p class="help">Enter coordinates in MGRS format (Grid Zone, Square Identifier, Easting, Northing)</p>
+                        <p class="help is-danger">{{errors.mgrs}}</p>
                     </div>
                 </div>
             </div>
@@ -123,11 +181,29 @@
             format: "deg",
             degFormat: "",
             coordStyle: "absolute",
+            // DD format properties
             latValue: "",
             lonValue: "",
+            // DMM format properties
+            latDeg: "",
+            latMin: "",
+            lonDeg: "",
+            lonMin: "",
+            // DMS format properties
+            latSec: "",
+            lonSec: "",
+            // Direction properties
             latDirection: "N",
             lonDirection: "E",
+            // Other properties
             coordinateValue: "",
+            errors: {
+                lat: "",
+                lon: "",
+                utm: "",
+                mgrs: ""
+            },
+
             placeholders: {
                 DD: { base: ["37.7749", "122.4194"] },
                 DMS: { base: ["37° 46' 29.64\"", "122° 25' 09.84\""] },
@@ -135,6 +211,65 @@
                 utm: "13T 500000 4320000",
                 mgrs: "13T VL 12345 67890"
             },
+
+            validateCoordinates() {
+                this.errors = { lat: "", lon: "", utm: "", mgrs: "" };
+
+                if (this.format === "deg" && this.degFormat) {
+                    if (this.degFormat === "DD") {
+                        const latNum = parseFloat(this.latValue);
+                        if (isNaN(latNum) || latNum < -90 || latNum > 90) {
+                            this.errors.lat = "Latitude must be between -90° and 90°";
+                        }
+
+                        const lonNum = parseFloat(this.lonValue);
+                        if (isNaN(lonNum) || lonNum < -180 || lonNum > 180) {
+                            this.errors.lon = "Longitude must be between -180° and 180°";
+                        }
+                    } else if (this.degFormat === "DMM" || this.degFormat === "DMS") {
+                        const latD = parseFloat(this.latDeg);
+                        const latM = parseFloat(this.latMin);
+                        const latS = this.degFormat === "DMS" ? parseFloat(this.latSec) : 0;
+
+                        if (isNaN(latD) || latD < 0 || latD > 90) {
+                            this.errors.lat = "Latitude degrees must be between 0° and 90°";
+                        }
+                        if (isNaN(latM) || latM < 0 || latM >= 60) {
+                            this.errors.lat = "Minutes must be between 0' and 60'";
+                        }
+                        if (this.degFormat === "DMS" && (isNaN(latS) || latS < 0 || latS >= 60)) {
+                            this.errors.lat = "Seconds must be between 0\" and 60\"";
+                        }
+
+                        const lonD = parseFloat(this.lonDeg);
+                        const lonM = parseFloat(this.lonMin);
+                        const lonS = this.degFormat === "DMS" ? parseFloat(this.lonSec) : 0;
+
+                        if (isNaN(lonD) || lonD < 0 || lonD > 180) {
+                            this.errors.lon = "Longitude degrees must be between 0° and 180°";
+                        }
+                        if (isNaN(lonM) || lonM < 0 || lonM >= 60) {
+                            this.errors.lon = "Minutes must be between 0' and 60'";
+                        }
+                        if (this.degFormat === "DMS" && (isNaN(lonS) || lonS < 0 || lonS >= 60)) {
+                            this.errors.lon = "Seconds must be between 0\" and 60\"";
+                        }
+                    }
+                }
+
+                if (this.format === "utm") {
+                    if (!/^\d{1,2}[C-X]\s\d+\s\d+$/.test(this.coordinateValue)) {
+                        this.errors.utm = "UTM format must be ZoneNumber + ZoneLetter + Easting + Northing";
+                    }
+                }
+
+                if (this.format === "mgrs") {
+                    if (!/^\d{1,2}[C-X]\s[A-Z]{2}\s\d+\s\d+$/.test(this.coordinateValue)) {
+                        this.errors.mgrs = "MGRS format must be Zone + Square + Easting + Northing";
+                    }
+                }
+            },
+
             getPlaceholder(type) {
                 if (!this.degFormat) return "Select format first";
                 if (type === 'utm') return this.placeholders.utm;
@@ -145,9 +280,11 @@
                 return this.coordStyle === 'absolute' ?
                     ((type === 'lat' ? '+' : '-') + value) : value;
             },
+
             toggleLatDirection() {
                 this.latDirection = this.latDirection === 'N' ? 'S' : 'N';
             },
+
             toggleLonDirection() {
                 this.lonDirection = this.lonDirection === 'E' ? 'W' : 'E';
             }
