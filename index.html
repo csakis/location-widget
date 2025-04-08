@@ -31,7 +31,6 @@
                             </select>
                         </div>
                         <div class="mt-3 coordinate-style" v-if="format === 'deg'">
-                            <label class="has-text-weight-bold mb-2 is-block">Style:</label>
                             <label class="mr-3">
                                 <input type="radio" name="coordStyle" value="absolute" v-model="coordStyle">
                                 <span class="ml-2">Absolute (±)</span>
@@ -43,7 +42,6 @@
                         </div>
                         <div class="mt-4">
                             <div class="field">
-                                <label class="label">{{format.toUpperCase()}} Coordinates</label>
 
                                 <!-- Lat/Lon inputs -->
                                 <div v-if="format === 'deg'" class="field">
@@ -152,21 +150,18 @@
 
                                     <p class="help mt-2" v-if="!degFormat">Please select a coordinate format first</p>
                                     <p class="help mt-2" v-else>
-                                        Enter coordinates in {{degFormat}} format:
+                                        {{degFormat}} format:
                                         <span v-if="degFormat === 'DD'">
                                             {{ coordStyle === 'absolute' ? 'Decimal Degrees (±DD.DDDDDD)' : 'Decimal Degrees
-                                            (DD.DDDDDD°)'
-                                            }}
+                                            (DD.DDDDDD°)' }}
                                         </span>
                                         <span v-else-if="degFormat === 'DMS'">
                                             {{ coordStyle === 'absolute' ? 'Degrees Minutes Seconds (±DD° MM\' SS.SS")' : 'Degrees
-                                            Minutes
-                                            Seconds (DD° MM\' SS.SS")' }}
+                                            Minutes Seconds (DD° MM\' SS.SS")' }}
                                         </span>
                                         <span v-else-if="degFormat === 'DMM'">
                                             {{ coordStyle === 'absolute' ? 'Degrees Decimal Minutes (±DD° MM.MMM\')' : 'Degrees
-                                            Decimal
-                                            Minutes (DD° MM.MMM\')' }}
+                                            Decimal Minutes (DD° MM.MMM\')' }}
                                         </span>
                                     </p>
                                 </div>
@@ -175,7 +170,7 @@
                                 <div v-else-if="format === 'utm'" class="control" style="width: 100%;">
                                     <input class="input" type="text" :placeholder="getPlaceholder('utm')"
                                         v-model="coordinateValue">
-                                    <p class="help">Enter coordinates in UTM format (Zone Number + Letter, Easting, Northing)</p>
+                                    <p class="help">UTM format (Zone Number + Letter, Easting, Northing)</p>
                                     <p class="help is-danger">{{errors.utm}}</p>
                                 </div>
 
@@ -183,7 +178,7 @@
                                 <div v-else-if="format === 'mgrs'" class="control" style="width: 100%;">
                                     <input class="input" type="text" :placeholder="getPlaceholder('mgrs')"
                                         v-model="coordinateValue">
-                                    <p class="help">Enter coordinates in MGRS format (Grid Zone, Square Identifier, Easting,
+                                    <p class="help">MGRS format (Grid Zone, Square Identifier, Easting,
                                         Northing)
                                     </p>
                                     <p class="help is-danger">{{errors.mgrs}}</p>
@@ -322,9 +317,9 @@
             },
 
             getPlaceholder(type) {
-                if (!this.degFormat) return "Select format first";
                 if (type === 'utm') return this.placeholders.utm;
                 if (type === 'mgrs') return this.placeholders.mgrs;
+                if (!this.degFormat) return "Select format first";
 
                 const idx = type === 'lat' ? 0 : 1;
                 const value = this.placeholders[this.degFormat].base[idx];
