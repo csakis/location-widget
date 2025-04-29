@@ -15,11 +15,11 @@
             <!-- Main input area -->
             <legend class="is-size-3">Location</legend>
             <div class="is-flex" style="gap: 1rem;">
-                <div class="box control is-flex is-justify-content-space-between mb-0" >
+                <div class="box control is-flex is-justify-content-space-between mb-0">
                     <div class="is-flex is-flex-direction-column">
-                        <label >
+                        <label>
                             <input type="radio" name="format" value="deg" v-model="format">
-                            <span >Latitude/Longitude</span>
+                            <span>Latitude/Longitude</span>
                         </label>
                         <div class="select is-primary" v-if="format === 'deg'" style="width: 100%;">
                             <select v-model="degFormat" :disabled="format !== 'deg'" style="width: 100%;">
@@ -32,11 +32,11 @@
                         <div class="mt-3 coordinate-style" v-if="format === 'deg' && degFormat">
                             <label class="mr-3">
                                 <input type="radio" name="coordStyle" value="absolute" v-model="coordStyle">
-                                <span >Absolute (±)</span>
+                                <span>Absolute (±)</span>
                             </label>
                             <label>
                                 <input type="radio" name="coordStyle" value="cardinal" v-model="coordStyle">
-                                <span >Cardinal (N/S, E/W)</span>
+                                <span>Cardinal (N/S, E/W)</span>
                             </label>
                         </div>
                         <div class="mt-4">
@@ -51,9 +51,12 @@
                                             <div class="control" v-if="degFormat">
                                                 <!-- DD format -->
                                                 <div v-if="degFormat === 'DD'" class="is-flex" style="gap: 0.25rem;">
-                                                    <label class="label is-small mr-2 is-flex-grow-0 is-align-self-center">Lat:</label>
-                                                    <input class="input" type="text" :placeholder="getPlaceholder('lat')"
-                                                        v-model="latValue">
+                                                    <label
+                                                        class="label is-small mr-2 is-flex-grow-0 is-align-self-center">Lat:</label>
+                                                    <input class="input" :class="{'is-danger': errors.lat}" type="text"
+                                                        :placeholder="getPlaceholder('lat')" v-model="latValue"
+                                                        @input="validateInputLazy($event, 'lat', 'DD')"
+                                                        @blur="validateCoordinates()">
                                                     <button v-if="coordStyle === 'cardinal'" class="button"
                                                         @click="toggleLatDirection">
                                                         {{latDirection}}
@@ -63,31 +66,42 @@
                                                 <!-- DMM format -->
                                                 <div v-else-if="degFormat === 'DMM'" class="is-flex align-items-center"
                                                     style="gap: 0.5rem;">
-                                                    <label class="label is-small mr-2 is-flex-grow-0 is-align-self-center">Lat:</label>
-                                                    <input class="input" type="text" placeholder="37" style="width: 4rem;"
-                                                        v-model="latDeg">
+                                                    <label
+                                                        class="label is-small mr-2 is-flex-grow-0 is-align-self-center">Lat:</label>
+                                                    <input class="input" :class="{'is-danger': errors.lat}" type="text"
+                                                        placeholder="37" style="width: 4rem;" v-model="latDeg"
+                                                        @input="validateInputLazy($event, 'lat', 'deg')"
+                                                        @blur="validateCoordinates()">
                                                     <span>°</span>
-                                                    <input class="input" type="text" placeholder="46.494" style="width: 6rem;"
-                                                        v-model="latMin">
+                                                    <input class="input" :class="{'is-danger': errors.lat}" type="text"
+                                                        placeholder="46.494" style="width: 6rem;" v-model="latMin"
+                                                        @input="validateInputLazy($event, 'lat', 'min')"
+                                                        @blur="validateCoordinates()">
                                                     <span>'</span>
                                                     <button v-if="coordStyle === 'cardinal'" class="button"
                                                         @click="toggleLatDirection">
                                                         {{latDirection}}
                                                     </button>
                                                 </div>
-
                                                 <!-- DMS format -->
                                                 <div v-else-if="degFormat === 'DMS'" class="is-flex align-items-center"
                                                     style="gap: 0.5rem;">
-                                                    <label class="label is-small mr-2 is-flex-grow-0 is-align-self-center">Lat:</label>
-                                                    <input class="input" type="text" placeholder="37" style="width: 4rem;"
-                                                        v-model="latDeg">
+                                                    <label
+                                                        class="label is-small mr-2 is-flex-grow-0 is-align-self-center">Lat:</label>
+                                                    <input class="input" :class="{'is-danger': errors.lat}" type="text"
+                                                        placeholder="37" style="width: 4rem;" v-model="latDeg"
+                                                        @input="validateInputLazy($event, 'lat', 'deg')"
+                                                        @blur="validateCoordinates()">
                                                     <span>°</span>
-                                                    <input class="input" type="text" placeholder="46" style="width: 4rem;"
-                                                        v-model="latMin">
+                                                    <input class="input" :class="{'is-danger': errors.lat}" type="text"
+                                                        placeholder="46" style="width: 4rem;" v-model="latMin"
+                                                        @input="validateInputLazy($event, 'lat', 'min')"
+                                                        @blur="validateCoordinates()">
                                                     <span>'</span>
-                                                    <input class="input" type="text" placeholder="29.64" style="width: 5rem;"
-                                                        v-model="latSec">
+                                                    <input class="input" :class="{'is-danger': errors.lat}" type="text"
+                                                        placeholder="29.64" style="width: 5rem;" v-model="latSec"
+                                                        @input="validateInputLazy($event, 'lat', 'sec')"
+                                                        @blur="validateCoordinates()">
                                                     <span>"</span>
                                                     <button v-if="coordStyle === 'cardinal'" class="button"
                                                         @click="toggleLatDirection">
@@ -96,12 +110,22 @@
                                                 </div>
                                             </div>
                                             <p class="help is-danger" v-if="degFormat">{{errors.lat}}</p>
-                                            <p class="help" v-if="degFormat === 'DD' && coordStyle === 'absolute' && !errors.lat">Latitude: 39.7392 (Denver, CO)</p>
-                                            <p class="help" v-if="degFormat === 'DD' && coordStyle === 'cardinal' && !errors.lat">Latitude: 39.7392 N (Denver, CO)</p>
-                                            <p class="help" v-if="degFormat === 'DMS' && coordStyle === 'absolute' && !errors.lat">Latitude: 39° 44' 21.12" (Denver, CO)</p>
-                                            <p class="help" v-if="degFormat === 'DMS' && coordStyle === 'cardinal' && !errors.lat">Latitude: 39° 44' 21.12" N (Denver, CO)</p>
-                                            <p class="help" v-if="degFormat === 'DMM' && coordStyle === 'absolute' && !errors.lat">Latitude: 39° 44.352' (Denver, CO)</p>
-                                            <p class="help" v-if="degFormat === 'DMM' && coordStyle === 'cardinal' && !errors.lat">Latitude: 39° 44.352' N (Denver, CO)</p>
+                                            <p class="help" v-if="degFormat === 'DD' && coordStyle === 'absolute' && !errors.lat">
+                                                Latitude: 39.7392 (Denver, CO)</p>
+                                            <p class="help" v-if="degFormat === 'DD' && coordStyle === 'cardinal' && !errors.lat">
+                                                Latitude: 39.7392 N (Denver, CO)</p>
+                                            <p class="help"
+                                                v-if="degFormat === 'DMS' && coordStyle === 'absolute' && !errors.lat">Latitude:
+                                                39° 44' 21.12" (Denver, CO)</p>
+                                            <p class="help"
+                                                v-if="degFormat === 'DMS' && coordStyle === 'cardinal' && !errors.lat">Latitude:
+                                                39° 44' 21.12" N (Denver, CO)</p>
+                                            <p class="help"
+                                                v-if="degFormat === 'DMM' && coordStyle === 'absolute' && !errors.lat">Latitude:
+                                                39° 44.352' (Denver, CO)</p>
+                                            <p class="help"
+                                                v-if="degFormat === 'DMM' && coordStyle === 'cardinal' && !errors.lat">Latitude:
+                                                39° 44.352' N (Denver, CO)</p>
                                         </div>
 
                                         <!-- Longitude group -->
@@ -109,9 +133,12 @@
                                             <div class="control" v-if="degFormat">
                                                 <!-- DD format -->
                                                 <div v-if="degFormat === 'DD'" class="is-flex" style="gap: 0.25rem;">
-                                                    <label class="label is-small mr-2 is-flex-grow-0 is-align-self-center">Lon:</label>
-                                                    <input class="input" type="text" :placeholder="getPlaceholder('lon')"
-                                                        v-model="lonValue">
+                                                    <label
+                                                        class="label is-small mr-2 is-flex-grow-0 is-align-self-center">Lon:</label>
+                                                    <input class="input" :class="{'is-danger': errors.lon}" type="text"
+                                                        :placeholder="getPlaceholder('lon')" v-model="lonValue"
+                                                        @input="validateInputLazy($event, 'lon', 'DD')"
+                                                        @blur="validateCoordinates()">
                                                     <button v-if="coordStyle === 'cardinal'" class="button"
                                                         @click="toggleLonDirection">
                                                         {{lonDirection}}
@@ -121,12 +148,17 @@
                                                 <!-- DMM format -->
                                                 <div v-else-if="degFormat === 'DMM'" class="is-flex align-items-center"
                                                     style="gap: 0.5rem;">
-                                                    <label class="label is-small mr-2 is-flex-grow-0 is-align-self-center">Lon:</label>
-                                                    <input class="input" type="text" placeholder="122" style="width: 4rem;"
-                                                        v-model="lonDeg">
+                                                    <label
+                                                        class="label is-small mr-2 is-flex-grow-0 is-align-self-center">Lon:</label>
+                                                    <input class="input" :class="{'is-danger': errors.lon}" type="text"
+                                                        placeholder="122" style="width: 4rem;" v-model="lonDeg"
+                                                        @input="validateInputLazy($event, 'lon', 'deg')"
+                                                        @blur="validateCoordinates()">
                                                     <span>°</span>
-                                                    <input class="input" type="text" placeholder="25.164" style="width: 6rem;"
-                                                        v-model="lonMin">
+                                                    <input class="input" :class="{'is-danger': errors.lon}" type="text"
+                                                        placeholder="25.164" style="width: 6rem;" v-model="lonMin"
+                                                        @input="validateInputLazy($event, 'lon', 'min')"
+                                                        @blur="validateCoordinates()">
                                                     <span>'</span>
                                                     <button v-if="coordStyle === 'cardinal'" class="button"
                                                         @click="toggleLonDirection">
@@ -137,15 +169,22 @@
                                                 <!-- DMS format -->
                                                 <div v-else-if="degFormat === 'DMS'" class="is-flex align-items-center"
                                                     style="gap: 0.5rem;">
-                                                    <label class="label is-small mr-2 is-flex-grow-0 is-align-self-center">Lon:</label>
-                                                    <input class="input" type="text" placeholder="122" style="width: 4rem;"
-                                                        v-model="lonDeg">
+                                                    <label
+                                                        class="label is-small mr-2 is-flex-grow-0 is-align-self-center">Lon:</label>
+                                                    <input class="input" :class="{'is-danger': errors.lon}" type="text"
+                                                        placeholder="122" style="width: 4rem;" v-model="lonDeg"
+                                                        @input="validateInputLazy($event, 'lon', 'deg')"
+                                                        @blur="validateCoordinates()">
                                                     <span>°</span>
-                                                    <input class="input" type="text" placeholder="25" style="width: 4rem;"
-                                                        v-model="lonMin">
+                                                    <input class="input" :class="{'is-danger': errors.lon}" type="text"
+                                                        placeholder="25" style="width: 4rem;" v-model="lonMin"
+                                                        @input="validateInputLazy($event, 'lon', 'min')"
+                                                        @blur="validateCoordinates()">
                                                     <span>'</span>
-                                                    <input class="input" type="text" placeholder="09.84" style="width: 5rem;"
-                                                        v-model="lonSec">
+                                                    <input class="input" :class="{'is-danger': errors.lon}" type="text"
+                                                        placeholder="09.84" style="width: 5rem;" v-model="lonSec"
+                                                        @input="validateInputLazy($event, 'lon', 'sec')"
+                                                        @blur="validateCoordinates()">
                                                     <span>"</span>
                                                     <button v-if="coordStyle === 'cardinal'" class="button"
                                                         @click="toggleLonDirection">
@@ -154,12 +193,22 @@
                                                 </div>
                                             </div>
                                             <p class="help is-danger" v-if="degFormat">{{errors.lon}}</p>
-                                            <p class="help" v-if="degFormat === 'DD' && coordStyle === 'absolute' && !errors.lon">Longitude: -104.9903 (Denver, CO)</p>
-                                            <p class="help" v-if="degFormat === 'DD' && coordStyle === 'cardinal' && !errors.lon">Longitude: 104.9903 W (Denver, CO)</p>
-                                            <p class="help" v-if="degFormat === 'DMS' && coordStyle === 'absolute' && !errors.lon">Longitude: -104° 59' 25.08" (Denver, CO)</p>
-                                            <p class="help" v-if="degFormat === 'DMS' && coordStyle === 'cardinal' && !errors.lon">Longitude: 104° 59' 25.08" W (Denver, CO)</p>
-                                            <p class="help" v-if="degFormat === 'DMM' && coordStyle === 'absolute' && !errors.lon">Longitude: -104° 59.418' (Denver, CO)</p>
-                                            <p class="help" v-if="degFormat === 'DMM' && coordStyle === 'cardinal' && !errors.lon">Longitude: 104° 59.418' W (Denver, CO)</p>
+                                            <p class="help" v-if="degFormat === 'DD' && coordStyle === 'absolute' && !errors.lon">
+                                                Longitude: -104.9903 (Denver, CO)</p>
+                                            <p class="help" v-if="degFormat === 'DD' && coordStyle === 'cardinal' && !errors.lon">
+                                                Longitude: 104.9903 W (Denver, CO)</p>
+                                            <p class="help"
+                                                v-if="degFormat === 'DMS' && coordStyle === 'absolute' && !errors.lon">Longitude:
+                                                -104° 59' 25.08" (Denver, CO)</p>
+                                            <p class="help"
+                                                v-if="degFormat === 'DMS' && coordStyle === 'cardinal' && !errors.lon">Longitude:
+                                                104° 59' 25.08" W (Denver, CO)</p>
+                                            <p class="help"
+                                                v-if="degFormat === 'DMM' && coordStyle === 'absolute' && !errors.lon">Longitude:
+                                                -104° 59.418' (Denver, CO)</p>
+                                            <p class="help"
+                                                v-if="degFormat === 'DMM' && coordStyle === 'cardinal' && !errors.lon">Longitude:
+                                                104° 59.418' W (Denver, CO)</p>
                                         </div>
                                     </div>
 
@@ -168,16 +217,18 @@
 
                                 <!-- UTM input -->
                                 <div v-else-if="format === 'utm'" class="control" style="width: 100%;">
-                                    <input class="input" type="text" :placeholder="getPlaceholder('utm')"
-                                        v-model="coordinateValue">
+                                    <input class="input" :class="{'is-danger': errors.utm}" type="text"
+                                        :placeholder="getPlaceholder('utm')" v-model="coordinateValue"
+                                        @input="validateInputLazy($event, 'utm')" @blur="validateCoordinates()">
                                     <p class="help">13S 501736 4393126 (Denver, CO)</p>
                                     <p class="help is-danger">{{errors.utm}}</p>
                                 </div>
 
                                 <!-- MGRS input -->
                                 <div v-else-if="format === 'mgrs'" class="control" style="width: 100%;">
-                                    <input class="input" type="text" :placeholder="getPlaceholder('mgrs')"
-                                        v-model="coordinateValue">
+                                    <input class="input" :class="{'is-danger': errors.mgrs}" type="text"
+                                        :placeholder="getPlaceholder('mgrs')" v-model="coordinateValue"
+                                        @input="validateInputLazy($event, 'mgrs')" @blur="validateCoordinates()">
                                     <p class="help">13STD 01736 93126 (Denver, CO)</p>
                                     <p class="help is-danger">{{errors.mgrs}}</p>
                                 </div>
@@ -186,13 +237,14 @@
                     </div>
                     <label class="mr-3">
                         <input type="radio" name="format" value="utm" v-model="format">
-                        <span >UTM</span>
+                        <span class="ml-2">UTM</span>
                     </label>
                     <label>
                         <input type="radio" name="format" value="mgrs" v-model="format">
-                        <span >MGRS</span>
+                        <span class="ml-2">MGRS</span>
                     </label>
                 </div>
+
                 <!-- Coordinate display box -->
                 <div class="box mb-0" style=" min-width: 300px;">
                     <div class="is-flex is-justify-content-space-between">
@@ -224,6 +276,15 @@
             format: "deg",
             degFormat: "",
             coordStyle: "absolute",
+            debounceTimers: {}, // Track debounce timers
+
+            // Watch for changes in format and coordinate style
+            $delimiters: ['${', '}'],
+            $watch: {
+                format() { this.errors = { lat: "", lon: "", utm: "", mgrs: "" }; },
+                degFormat() { this.errors = { lat: "", lon: "", utm: "", mgrs: "" }; },
+                coordStyle() { this.errors = { lat: "", lon: "", utm: "", mgrs: "" }; }
+            },
             // DD format properties
             latValue: "",
             lonValue: "",
@@ -255,58 +316,165 @@
                 mgrs: "13T VL 12345 67890"
             },
 
+            // Debounce function to limit how often validation runs
+            debounce(fn, key, delay = 500) {
+                if (this.debounceTimers[key]) {
+                    clearTimeout(this.debounceTimers[key]);
+                }
+                this.debounceTimers[key] = setTimeout(() => {
+                    fn.call(this); // Ensure 'this' context is correct
+                    this.debounceTimers[key] = null;
+                }, delay);
+            },
+
+            // Validate input lazily with debouncing
+            validateInputLazy(event, field, subfield) {
+                const debounceKey = subfield ? `${field}-${subfield}` : field;
+                // Use 'this.validateCoordinates' directly as the function reference
+                this.debounce(this.validateCoordinates, debounceKey);
+            },
+
             validateCoordinates() {
+                // Clear previous errors
                 this.errors = { lat: "", lon: "", utm: "", mgrs: "" };
 
-                if (this.format === "deg" && this.degFormat) {
+                // Skip validation if no format is selected
+                if (!this.format) return;
+
+                // Validate Latitude/Longitude format
+                if (this.format === "deg") {
+                    // Skip validation if no specific format is selected
+                    if (!this.degFormat) return;
+
                     if (this.degFormat === "DD") {
-                        const latNum = parseFloat(this.latValue);
-                        if (isNaN(latNum) || latNum < -90 || latNum > 90) {
-                            this.errors.lat = "Latitude must be between -90° and 90°";
+                        // Validate Decimal Degrees format
+                        if (this.latValue !== "") {
+                            // Check if input is a valid number
+                            if (!/^-?\d*\.?\d*$/.test(this.latValue)) {
+                                this.errors.lat = "Latitude must be a number";
+                            } else if (this.latValue !== "-" && this.latValue !== "." && this.latValue !== "-." && this.latValue !== "-.") {
+                                const latNum = parseFloat(this.latValue);
+                                if (isNaN(latNum)) {
+                                    this.errors.lat = "Latitude must be a number";
+                                } else if (latNum < -90 || latNum > 90) {
+                                    this.errors.lat = "Latitude must be between -90° and 90°";
+                                }
+                            }
                         }
 
-                        const lonNum = parseFloat(this.lonValue);
-                        if (isNaN(lonNum) || lonNum < -180 || lonNum > 180) {
-                            this.errors.lon = "Longitude must be between -180° and 180°";
+                        if (this.lonValue !== "") {
+                            // Check if input is a valid number
+                            if (!/^-?\d*\.?\d*$/.test(this.lonValue)) {
+                                this.errors.lon = "Longitude must be a number";
+                            } else if (this.lonValue !== "-" && this.lonValue !== "." && this.lonValue !== "-." && this.lonValue !== "-.") {
+                                const lonNum = parseFloat(this.lonValue);
+                                if (isNaN(lonNum)) {
+                                    this.errors.lon = "Longitude must be a number";
+                                } else if (lonNum < -180 || lonNum > 180) {
+                                    this.errors.lon = "Longitude must be between -180° and 180°";
+                                }
+                            }
                         }
                     } else if (this.degFormat === "DMM" || this.degFormat === "DMS") {
-                        const latD = parseFloat(this.latDeg);
-                        const latM = parseFloat(this.latMin);
-                        const latS = this.degFormat === "DMS" ? parseFloat(this.latSec) : 0;
+                        // Validate Degrees Minutes (Seconds) format
 
-                        if (isNaN(latD) || latD < 0 || latD > 90) {
-                            this.errors.lat = "Latitude degrees must be between 0° and 90°";
-                        }
-                        if (isNaN(latM) || latM < 0 || latM >= 60) {
-                            this.errors.lat = "Minutes must be between 0' and 60'";
-                        }
-                        if (this.degFormat === "DMS" && (isNaN(latS) || latS < 0 || latS >= 60)) {
-                            this.errors.lat = "Seconds must be between 0\" and 60\"";
+                        // Validate latitude
+                        if (this.latDeg !== "") {
+                            // Check if input is a valid number
+                            if (!/^\d*\.?\d*$/.test(this.latDeg)) {
+                                this.errors.lat = "Latitude degrees must be a number";
+                            } else if (this.latDeg !== ".") {
+                                const latD = parseFloat(this.latDeg);
+                                if (isNaN(latD)) {
+                                    this.errors.lat = "Latitude degrees must be a number";
+                                } else if (latD < 0 || latD > 90) {
+                                    this.errors.lat = "Latitude degrees must be between 0° and 90°";
+                                }
+                            }
                         }
 
-                        const lonD = parseFloat(this.lonDeg);
-                        const lonM = parseFloat(this.lonMin);
-                        const lonS = this.degFormat === "DMS" ? parseFloat(this.lonSec) : 0;
+                        if (this.latMin !== "") {
+                            // Check if input is a valid number
+                            if (!/^\d*\.?\d*$/.test(this.latMin)) {
+                                if (!this.errors.lat) this.errors.lat = "Latitude minutes must be a number";
+                            } else if (this.latMin !== ".") {
+                                const latM = parseFloat(this.latMin);
+                                if (isNaN(latM)) {
+                                    if (!this.errors.lat) this.errors.lat = "Latitude minutes must be a number";
+                                } else if (latM < 0 || latM >= 60) {
+                                    if (!this.errors.lat) this.errors.lat = "Latitude minutes must be between 0' and 60'";
+                                }
+                            }
+                        }
 
-                        if (isNaN(lonD) || lonD < 0 || lonD > 180) {
-                            this.errors.lon = "Longitude degrees must be between 0° and 180°";
+                        if (this.degFormat === "DMS" && this.latSec !== "") {
+                            // Check if input is a valid number
+                            if (!/^\d*\.?\d*$/.test(this.latSec)) {
+                                if (!this.errors.lat) this.errors.lat = "Latitude seconds must be a number";
+                            } else if (this.latSec !== ".") {
+                                const latS = parseFloat(this.latSec);
+                                if (isNaN(latS)) {
+                                    if (!this.errors.lat) this.errors.lat = "Latitude seconds must be a number";
+                                } else if (latS < 0 || latS >= 60) {
+                                    if (!this.errors.lat) this.errors.lat = "Latitude seconds must be between 0\" and 60\"";
+                                }
+                            }
                         }
-                        if (isNaN(lonM) || lonM < 0 || lonM >= 60) {
-                            this.errors.lon = "Minutes must be between 0' and 60'";
+
+                        // Validate longitude
+                        if (this.lonDeg !== "") {
+                            // Check if input is a valid number
+                            if (!/^\d*\.?\d*$/.test(this.lonDeg)) {
+                                this.errors.lon = "Longitude degrees must be a number";
+                            } else if (this.lonDeg !== ".") {
+                                const lonD = parseFloat(this.lonDeg);
+                                if (isNaN(lonD)) {
+                                    this.errors.lon = "Longitude degrees must be a number";
+                                } else if (lonD < 0 || lonD > 180) {
+                                    this.errors.lon = "Longitude degrees must be between 0° and 180°";
+                                }
+                            }
                         }
-                        if (this.degFormat === "DMS" && (isNaN(lonS) || lonS < 0 || lonS >= 60)) {
-                            this.errors.lon = "Seconds must be between 0\" and 60\"";
+
+                        if (this.lonMin !== "") {
+                            // Check if input is a valid number
+                            if (!/^\d*\.?\d*$/.test(this.lonMin)) {
+                                if (!this.errors.lon) this.errors.lon = "Longitude minutes must be a number";
+                            } else if (this.lonMin !== ".") {
+                                const lonM = parseFloat(this.lonMin);
+                                if (isNaN(lonM)) {
+                                    if (!this.errors.lon) this.errors.lon = "Longitude minutes must be a number";
+                                } else if (lonM < 0 || lonM >= 60) {
+                                    if (!this.errors.lon) this.errors.lon = "Longitude minutes must be between 0' and 60'";
+                                }
+                            }
+                        }
+
+                        if (this.degFormat === "DMS" && this.lonSec !== "") {
+                            // Check if input is a valid number
+                            if (!/^\d*\.?\d*$/.test(this.lonSec)) {
+                                if (!this.errors.lon) this.errors.lon = "Longitude seconds must be a number";
+                            } else if (this.lonSec !== ".") {
+                                const lonS = parseFloat(this.lonSec);
+                                if (isNaN(lonS)) {
+                                    if (!this.errors.lon) this.errors.lon = "Longitude seconds must be a number";
+                                } else if (lonS < 0 || lonS >= 60) {
+                                    if (!this.errors.lon) this.errors.lon = "Longitude seconds must be between 0\" and 60\"";
+                                }
+                            }
                         }
                     }
                 }
 
-                if (this.format === "utm") {
+                // Validate UTM format
+                if (this.format === "utm" && this.coordinateValue !== "") {
                     if (!/^\d{1,2}[C-X]\s\d+\s\d+$/.test(this.coordinateValue)) {
                         this.errors.utm = "UTM format must be ZoneNumber + ZoneLetter + Easting + Northing";
                     }
                 }
 
-                if (this.format === "mgrs") {
+                // Validate MGRS format
+                if (this.format === "mgrs" && this.coordinateValue !== "") {
                     if (!/^\d{1,2}[C-X]\s[A-Z]{2}\s\d+\s\d+$/.test(this.coordinateValue)) {
                         this.errors.mgrs = "MGRS format must be Zone + Square + Easting + Northing";
                     }
@@ -360,7 +528,9 @@
             get computedMGRS() {
                 if (this.format !== 'mgrs' || !this.coordinateValue) return '—';
                 return this.coordinateValue;
-            }
+            },
+
+
         }).mount('#location')
     </script>
 
