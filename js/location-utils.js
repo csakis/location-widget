@@ -91,71 +91,63 @@ function validateCoordinates(ctx) {
     if (!ctx.format) return;
     if (ctx.format === "deg") {
         if (!ctx.degFormat) return;
+
+        // Helper for DD, DMM, DMS
+        function validateNumber(val, type, min, max, allowNegative) {
+            if (val === "" || val === "-" || val === "." || val === "-." || val === "+." || val === "+") return "";
+            const pattern = allowNegative ? /^-?\d*\.?\d*$/ : /^\d*\.?\d*$/;
+            if (!pattern.test(val) || (!allowNegative && val.includes('-'))) {
+                return `${type} must be a ${allowNegative ? "number" : "positive number"}`;
+            }
+            const num = parseFloat(val);
+            if (isNaN(num)) return `${type} must be a ${allowNegative ? "number" : "positive number"}`;
+            if (num < min || num > max) return `${type} must be between ${min} and ${max}`;
+            return "";
+        }
+
         if (ctx.degFormat === "DD") {
-            if (ctx.latValue !== "") {
-                if (!/^-?\d*\.?\d*$/.test(ctx.latValue) || (isCardinal && ctx.latValue.includes('-'))) {
-                    ctx.errors.lat = "Latitude must be a " + (isCardinal ? "positive number" : "number");
-                } else if (ctx.latValue !== "-" && ctx.latValue !== "." && ctx.latValue !== "-." && ctx.latValue !== "+." && ctx.latValue !== "+") {
-                    const latNum = parseFloat(ctx.latValue);
-                    if (isNaN(latNum)) {
-                        ctx.errors.lat = "Latitude must be a " + (isCardinal ? "positive number" : "number");
-                    } else if (isCardinal && (latNum < 0 || latNum > 90)) {
-                        ctx.errors.lat = "Latitude must be between 0° and 90°";
-                    } else if (!isCardinal && (latNum < -90 || latNum > 90)) {
-                        ctx.errors.lat = "Latitude must be between -90° and 90°";
-                    }
-                }
-            }
-            if (ctx.lonValue !== "") {
-                if (!/^-?\d*\.?\d*$/.test(ctx.lonValue) || (isCardinal && ctx.lonValue.includes('-'))) {
-                    ctx.errors.lon = "Longitude must be a " + (isCardinal ? "positive number" : "number");
-                } else if (ctx.lonValue !== "-" && ctx.lonValue !== "." && ctx.lonValue !== "-." && ctx.lonValue !== "+." && ctx.lonValue !== "+") {
-                    const lonNum = parseFloat(ctx.lonValue);
-                    if (isNaN(lonNum)) {
-                        ctx.errors.lon = "Longitude must be a " + (isCardinal ? "positive number" : "number");
-                    } else if (isCardinal && (lonNum < 0 || lonNum > 180)) {
-                        ctx.errors.lon = "Longitude must be between 0° and 180°";
-                    } else if (!isCardinal && (lonNum < -180 || lonNum > 180)) {
-                        ctx.errors.lon = "Longitude must be between -180° and 180°";
-                    }
-                }
-            }
+            ctx.errors.lat = validateNumber(
+                ctx.latValue,
+                "Latitude",
+                isCardinal ? 0 : -90,
+                90,
+                !isCardinal
+            );
+            ctx.errors.lon = validateNumber(
+                ctx.lonValue,
+                "Longitude",
+                isCardinal ? 0 : -180,
+                180,
+                !isCardinal
+            );
         } else if (ctx.degFormat === "DMM" || ctx.degFormat === "DMS") {
-            const validatePart = (value, type, unit, max) => {
-                let errorMsg = "";
-                if (value !== "") {
-                    // Accept negative numbers for absolute, only positive for cardinal
-                    const pattern = isCardinal ? /^\d*\.?\d*$/ : /^-?\d*\.?\d*$/;
-                    if (!pattern.test(value) || (isCardinal && value.includes('-'))) {
-                        errorMsg = `${type} ${unit} must be a ${isCardinal ? "positive number" : "number"}`;
-                    } else if (value !== ".") {
-                        const num = parseFloat(value);
-                        if (isNaN(num)) {
-                            errorMsg = `${type} ${unit} must be a ${isCardinal ? "positive number" : "number"}`;
-                        } else if (
-                            (isCardinal && (num < 0 || num > max || (unit !== 'degrees' && num >= 60))) ||
-                            (!isCardinal && ((unit === 'degrees' && (num < -max || num > max)) || (unit !== 'degrees' && (num < 0 || num >= 60))))
-                        ) {
-                            let range;
-                            if (unit === 'degrees') {
-                                range = isCardinal ? `0° and ${max}°` : `-${max}° and ${max}°`;
-                            } else {
-                                range = `0${unit === 'minutes' ? "'" : '"'} and 60${unit === 'minutes' ? "'" : '"'}`;
-                            }
-                            errorMsg = `${type} ${unit} must be between ${range}`;
-                        }
-                    }
-                }
-                return errorMsg;
-            };
-            let latErr = validatePart(ctx.latDeg, 'Latitude', 'degrees', 90);
-            if (!latErr) latErr = validatePart(ctx.latMin, 'Latitude', 'minutes', 60);
-            if (!latErr && ctx.degFormat === "DMS") latErr = validatePart(ctx.latSec, 'Latitude', 'seconds', 60);
-            if (latErr) ctx.errors.lat = latErr;
-            let lonErr = validatePart(ctx.lonDeg, 'Longitude', 'degrees', 180);
-            if (!lonErr) lonErr = validatePart(ctx.lonMin, 'Longitude', 'minutes', 60);
-            if (!lonErr && ctx.degFormat === "DMS") lonErr = validatePart(ctx.lonSec, 'Longitude', 'seconds', 60);
-            if (lonErr) ctx.errors.lon = lonErr;
+            // Degrees
+            ctx.errors.lat = validateNumber(
+                ctx.latDeg,
+                "Latitude degrees",
+                isCardinal ? 0 : -90,
+                90,
+                !isCardinal
+            );
+            ctx.errors.lon = validateNumber(
+                ctx.lonDeg,
+                "Longitude degrees",
+                isCardinal ? 0 : -180,
+                180,
+                !isCardinal
+            );
+            // Minutes
+            if (!ctx.errors.lat)
+                ctx.errors.lat = validateNumber(ctx.latMin, "Latitude minutes", 0, 60, false);
+            if (!ctx.errors.lon)
+                ctx.errors.lon = validateNumber(ctx.lonMin, "Longitude minutes", 0, 60, false);
+            // Seconds (DMS only)
+            if (ctx.degFormat === "DMS") {
+                if (!ctx.errors.lat)
+                    ctx.errors.lat = validateNumber(ctx.latSec, "Latitude seconds", 0, 60, false);
+                if (!ctx.errors.lon)
+                    ctx.errors.lon = validateNumber(ctx.lonSec, "Longitude seconds", 0, 60, false);
+            }
         }
     }
 
