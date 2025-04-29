@@ -31,11 +31,13 @@
                         </div>
                         <div class="mt-3 coordinate-style" v-if="format === 'deg' && degFormat">
                             <label class="mr-3">
-                                <input type="radio" name="coordStyle" value="absolute" v-model="coordStyle">
+                                <input type="radio" name="coordStyle" value="absolute" v-model="coordStyle"
+                                    @change="handleCoordStyleChange('absolute')">
                                 <span>Absolute (±)</span>
                             </label>
                             <label>
-                                <input type="radio" name="coordStyle" value="cardinal" v-model="coordStyle">
+                                <input type="radio" name="coordStyle" value="cardinal" v-model="coordStyle"
+                                    @change="handleCoordStyleChange('cardinal')">
                                 <span>Cardinal (N/S, E/W)</span>
                             </label>
                         </div>
@@ -276,30 +278,19 @@
             format: "deg",
             degFormat: "",
             coordStyle: "absolute",
-            debounceTimers: {}, // Track debounce timers
+            debounceTimers: {},
 
-            // Watch for changes in format and coordinate style
-            $delimiters: ['${', '}'],
-            $watch: {
-                format() { this.errors = { lat: "", lon: "", utm: "", mgrs: "" }; },
-                degFormat() { this.errors = { lat: "", lon: "", utm: "", mgrs: "" }; },
-                coordStyle() { this.errors = { lat: "", lon: "", utm: "", mgrs: "" }; }
-            },
             // DD format properties
             latValue: "",
             lonValue: "",
-            // DMM format properties
             latDeg: "",
             latMin: "",
             lonDeg: "",
             lonMin: "",
-            // DMS format properties
             latSec: "",
             lonSec: "",
-            // Direction properties
             latDirection: "N",
             lonDirection: "W",
-            // Other properties
             coordinateValue: "",
             errors: {
                 lat: "",
@@ -307,7 +298,6 @@
                 utm: "",
                 mgrs: ""
             },
-
             placeholders: {
                 DD: { base: ["37.7749", "122.4194"] },
                 DMS: { base: ["37° 46' 29.64\"", "122° 25' 09.84\""] },
@@ -315,154 +305,130 @@
                 utm: "13T 500000 4320000",
                 mgrs: "13T VL 12345 67890"
             },
-
-            // Debounce function to limit how often validation runs
             debounce(fn, key, delay = 500) {
                 if (this.debounceTimers[key]) {
                     clearTimeout(this.debounceTimers[key]);
                 }
                 this.debounceTimers[key] = setTimeout(() => {
-                    fn.call(this); // Ensure 'this' context is correct
+                    fn.call(this);
                     this.debounceTimers[key] = null;
                 }, delay);
             },
-
-            // Validate input lazily with debouncing
             validateInputLazy(event, field, subfield) {
                 const debounceKey = subfield ? `${field}-${subfield}` : field;
-                // Use 'this.validateCoordinates' directly as the function reference
                 this.debounce(this.validateCoordinates, debounceKey);
             },
-
+            handleCoordStyleChange(newStyle) {
+                // Only convert if switching between absolute/cardinal in deg format
+                if (this.format === 'deg' && this.degFormat) {
+                    if (newStyle === 'cardinal') {
+                        // Convert from absolute to cardinal direction
+                        if (this.degFormat === 'DD') {
+                            if (this.latValue !== "") {
+                                const latNum = parseFloat(this.latValue);
+                                if (!isNaN(latNum)) {
+                                    this.latDirection = latNum < 0 ? 'S' : 'N';
+                                    this.latValue = Math.abs(latNum).toString();
+                                }
+                            }
+                            if (this.lonValue !== "") {
+                                const lonNum = parseFloat(this.lonValue);
+                                if (!isNaN(lonNum)) {
+                                    this.lonDirection = lonNum < 0 ? 'W' : 'E';
+                                    this.lonValue = Math.abs(lonNum).toString();
+                                }
+                            }
+                        } else { // DMM or DMS
+                            if (this.latDeg !== "") this.latDeg = Math.abs(parseFloat(this.latDeg) || 0).toString();
+                            if (this.lonDeg !== "") this.lonDeg = Math.abs(parseFloat(this.lonDeg) || 0).toString();
+                        }
+                    } else if (newStyle === 'absolute') {
+                        // Convert from cardinal to absolute values
+                        if (this.degFormat === 'DD') {
+                            if (this.latValue !== "") {
+                                let latNum = parseFloat(this.latValue);
+                                if (!isNaN(latNum)) {
+                                    latNum = Math.abs(latNum);
+                                    if (this.latDirection === 'S') latNum = -latNum;
+                                    this.latValue = latNum.toString();
+                                }
+                            }
+                            if (this.lonValue !== "") {
+                                let lonNum = parseFloat(this.lonValue);
+                                if (!isNaN(lonNum)) {
+                                    lonNum = Math.abs(lonNum);
+                                    if (this.lonDirection === 'W') lonNum = -lonNum;
+                                    this.lonValue = lonNum.toString();
+                                }
+                            }
+                        }
+                        // DMM/DMS: no sign, direction only
+                    }
+                    this.validateCoordinates();
+                }
+            },
             validateCoordinates() {
-                // Clear previous errors
                 this.errors = { lat: "", lon: "", utm: "", mgrs: "" };
-
-                // Skip validation if no format is selected
+                const isCardinal = this.coordStyle === 'cardinal';
                 if (!this.format) return;
-
-                // Validate Latitude/Longitude format
                 if (this.format === "deg") {
-                    // Skip validation if no specific format is selected
                     if (!this.degFormat) return;
-
                     if (this.degFormat === "DD") {
-                        // Validate Decimal Degrees format
                         if (this.latValue !== "") {
-                            // Check if input is a valid number
-                            if (!/^-?\d*\.?\d*$/.test(this.latValue)) {
-                                this.errors.lat = "Latitude must be a number";
-                            } else if (this.latValue !== "-" && this.latValue !== "." && this.latValue !== "-." && this.latValue !== "-.") {
+                            if (!/^-?\d*\.?\d*$/.test(this.latValue) || (isCardinal && this.latValue.includes('-'))) {
+                                this.errors.lat = "Latitude must be a " + (isCardinal ? "positive number" : "number");
+                            } else if (this.latValue !== "-" && this.latValue !== "." && this.latValue !== "-." && this.latValue !== "+." && this.latValue !== "+") {
                                 const latNum = parseFloat(this.latValue);
                                 if (isNaN(latNum)) {
-                                    this.errors.lat = "Latitude must be a number";
-                                } else if (latNum < -90 || latNum > 90) {
+                                    this.errors.lat = "Latitude must be a " + (isCardinal ? "positive number" : "number");
+                                } else if (isCardinal && (latNum < 0 || latNum > 90)) {
+                                    this.errors.lat = "Latitude must be between 0° and 90°";
+                                } else if (!isCardinal && (latNum < -90 || latNum > 90)) {
                                     this.errors.lat = "Latitude must be between -90° and 90°";
                                 }
                             }
                         }
-
                         if (this.lonValue !== "") {
-                            // Check if input is a valid number
-                            if (!/^-?\d*\.?\d*$/.test(this.lonValue)) {
-                                this.errors.lon = "Longitude must be a number";
-                            } else if (this.lonValue !== "-" && this.lonValue !== "." && this.lonValue !== "-." && this.lonValue !== "-.") {
+                            if (!/^-?\d*\.?\d*$/.test(this.lonValue) || (isCardinal && this.lonValue.includes('-'))) {
+                                this.errors.lon = "Longitude must be a " + (isCardinal ? "positive number" : "number");
+                            } else if (this.lonValue !== "-" && this.lonValue !== "." && this.lonValue !== "-." && this.lonValue !== "+." && this.lonValue !== "+") {
                                 const lonNum = parseFloat(this.lonValue);
                                 if (isNaN(lonNum)) {
-                                    this.errors.lon = "Longitude must be a number";
-                                } else if (lonNum < -180 || lonNum > 180) {
+                                    this.errors.lon = "Longitude must be a " + (isCardinal ? "positive number" : "number");
+                                } else if (isCardinal && (lonNum < 0 || lonNum > 180)) {
+                                    this.errors.lon = "Longitude must be between 0° and 180°";
+                                } else if (!isCardinal && (lonNum < -180 || lonNum > 180)) {
                                     this.errors.lon = "Longitude must be between -180° and 180°";
                                 }
                             }
                         }
                     } else if (this.degFormat === "DMM" || this.degFormat === "DMS") {
-                        // Validate Degrees Minutes (Seconds) format
-
-                        // Validate latitude
-                        if (this.latDeg !== "") {
-                            // Check if input is a valid number
-                            if (!/^\d*\.?\d*$/.test(this.latDeg)) {
-                                this.errors.lat = "Latitude degrees must be a number";
-                            } else if (this.latDeg !== ".") {
-                                const latD = parseFloat(this.latDeg);
-                                if (isNaN(latD)) {
-                                    this.errors.lat = "Latitude degrees must be a number";
-                                } else if (latD < 0 || latD > 90) {
-                                    this.errors.lat = "Latitude degrees must be between 0° and 90°";
+                        const validatePart = (value, type, unit, max) => {
+                            let errorMsg = "";
+                            if (value !== "") {
+                                const pattern = /^\d*\.?\d*$/;
+                                if (!pattern.test(value)) {
+                                    errorMsg = `${type} ${unit} must be a positive number`;
+                                } else if (value !== ".") {
+                                    const num = parseFloat(value);
+                                    if (isNaN(num)) {
+                                        errorMsg = `${type} ${unit} must be a positive number`;
+                                    } else if (num < 0 || num > max || (unit !== 'degrees' && num >= 60)) {
+                                        const range = unit === 'degrees' ? `0° and ${max}°` : `0${unit === 'minutes' ? "'" : '"'} and 60${unit === 'minutes' ? "'" : '"'}`;
+                                        errorMsg = `${type} ${unit} must be between ${range}`;
+                                    }
                                 }
                             }
-                        }
-
-                        if (this.latMin !== "") {
-                            // Check if input is a valid number
-                            if (!/^\d*\.?\d*$/.test(this.latMin)) {
-                                if (!this.errors.lat) this.errors.lat = "Latitude minutes must be a number";
-                            } else if (this.latMin !== ".") {
-                                const latM = parseFloat(this.latMin);
-                                if (isNaN(latM)) {
-                                    if (!this.errors.lat) this.errors.lat = "Latitude minutes must be a number";
-                                } else if (latM < 0 || latM >= 60) {
-                                    if (!this.errors.lat) this.errors.lat = "Latitude minutes must be between 0' and 60'";
-                                }
-                            }
-                        }
-
-                        if (this.degFormat === "DMS" && this.latSec !== "") {
-                            // Check if input is a valid number
-                            if (!/^\d*\.?\d*$/.test(this.latSec)) {
-                                if (!this.errors.lat) this.errors.lat = "Latitude seconds must be a number";
-                            } else if (this.latSec !== ".") {
-                                const latS = parseFloat(this.latSec);
-                                if (isNaN(latS)) {
-                                    if (!this.errors.lat) this.errors.lat = "Latitude seconds must be a number";
-                                } else if (latS < 0 || latS >= 60) {
-                                    if (!this.errors.lat) this.errors.lat = "Latitude seconds must be between 0\" and 60\"";
-                                }
-                            }
-                        }
-
-                        // Validate longitude
-                        if (this.lonDeg !== "") {
-                            // Check if input is a valid number
-                            if (!/^\d*\.?\d*$/.test(this.lonDeg)) {
-                                this.errors.lon = "Longitude degrees must be a number";
-                            } else if (this.lonDeg !== ".") {
-                                const lonD = parseFloat(this.lonDeg);
-                                if (isNaN(lonD)) {
-                                    this.errors.lon = "Longitude degrees must be a number";
-                                } else if (lonD < 0 || lonD > 180) {
-                                    this.errors.lon = "Longitude degrees must be between 0° and 180°";
-                                }
-                            }
-                        }
-
-                        if (this.lonMin !== "") {
-                            // Check if input is a valid number
-                            if (!/^\d*\.?\d*$/.test(this.lonMin)) {
-                                if (!this.errors.lon) this.errors.lon = "Longitude minutes must be a number";
-                            } else if (this.lonMin !== ".") {
-                                const lonM = parseFloat(this.lonMin);
-                                if (isNaN(lonM)) {
-                                    if (!this.errors.lon) this.errors.lon = "Longitude minutes must be a number";
-                                } else if (lonM < 0 || lonM >= 60) {
-                                    if (!this.errors.lon) this.errors.lon = "Longitude minutes must be between 0' and 60'";
-                                }
-                            }
-                        }
-
-                        if (this.degFormat === "DMS" && this.lonSec !== "") {
-                            // Check if input is a valid number
-                            if (!/^\d*\.?\d*$/.test(this.lonSec)) {
-                                if (!this.errors.lon) this.errors.lon = "Longitude seconds must be a number";
-                            } else if (this.lonSec !== ".") {
-                                const lonS = parseFloat(this.lonSec);
-                                if (isNaN(lonS)) {
-                                    if (!this.errors.lon) this.errors.lon = "Longitude seconds must be a number";
-                                } else if (lonS < 0 || lonS >= 60) {
-                                    if (!this.errors.lon) this.errors.lon = "Longitude seconds must be between 0\" and 60\"";
-                                }
-                            }
-                        }
+                            return errorMsg;
+                        };
+                        let latErr = validatePart(this.latDeg, 'Latitude', 'degrees', 90);
+                        if (!latErr) latErr = validatePart(this.latMin, 'Latitude', 'minutes', 60);
+                        if (!latErr && this.degFormat === "DMS") latErr = validatePart(this.latSec, 'Latitude', 'seconds', 60);
+                        if (latErr) this.errors.lat = latErr;
+                        let lonErr = validatePart(this.lonDeg, 'Longitude', 'degrees', 180);
+                        if (!lonErr) lonErr = validatePart(this.lonMin, 'Longitude', 'minutes', 60);
+                        if (!lonErr && this.degFormat === "DMS") lonErr = validatePart(this.lonSec, 'Longitude', 'seconds', 60);
+                        if (lonErr) this.errors.lon = lonErr;
                     }
                 }
 
@@ -480,22 +446,18 @@
                     }
                 }
             },
-
             getPlaceholder(type) {
                 if (type === 'utm') return this.placeholders.utm;
                 if (type === 'mgrs') return this.placeholders.mgrs;
                 if (!this.degFormat) return "Select format first";
-
                 const idx = type === 'lat' ? 0 : 1;
                 const value = this.placeholders[this.degFormat].base[idx];
                 return this.coordStyle === 'absolute' ?
                     ((type === 'lat' ? '+' : '-') + value) : value;
             },
-
             toggleLatDirection() {
                 this.latDirection = this.latDirection === 'N' ? 'S' : 'N';
             },
-
             toggleLonDirection() {
                 this.lonDirection = this.lonDirection === 'E' ? 'W' : 'E';
             },
