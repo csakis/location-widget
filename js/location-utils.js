@@ -29,8 +29,22 @@ function handleCoordStyleChange(ctx, newStyle) {
                     }
                 }
             } else { // DMM or DMS
-                if (ctx.latDeg !== "") ctx.latDeg = Math.abs(parseFloat(ctx.latDeg) || 0).toString();
-                if (ctx.lonDeg !== "") ctx.lonDeg = Math.abs(parseFloat(ctx.lonDeg) || 0).toString();
+                // Latitude
+                if (ctx.latDeg !== "") {
+                    const latNum = parseFloat(ctx.latDeg);
+                    if (!isNaN(latNum)) {
+                        ctx.latDirection = latNum < 0 ? 'S' : 'N';
+                        ctx.latDeg = Math.abs(latNum).toString();
+                    }
+                }
+                // Longitude
+                if (ctx.lonDeg !== "") {
+                    const lonNum = parseFloat(ctx.lonDeg);
+                    if (!isNaN(lonNum)) {
+                        ctx.lonDirection = lonNum < 0 ? 'W' : 'E';
+                        ctx.lonDeg = Math.abs(lonNum).toString();
+                    }
+                }
             }
             requestAnimationFrame(() => ctx.validateCoordinates());
         } else if (newStyle === 'absolute') {
@@ -52,8 +66,20 @@ function handleCoordStyleChange(ctx, newStyle) {
                         ctx.lonValue = lonNum.toString();
                     }
                 }
+            } else { // DMM or DMS
+                // Latitude
+                if (ctx.latDeg !== "") {
+                    let latNum = Math.abs(parseFloat(ctx.latDeg) || 0);
+                    if (ctx.latDirection === 'S') latNum = -latNum;
+                    ctx.latDeg = latNum.toString();
+                }
+                // Longitude
+                if (ctx.lonDeg !== "") {
+                    let lonNum = Math.abs(parseFloat(ctx.lonDeg) || 0);
+                    if (ctx.lonDirection === 'W') lonNum = -lonNum;
+                    ctx.lonDeg = lonNum.toString();
+                }
             }
-            // DMM/DMS: no sign, direction only
             requestAnimationFrame(() => ctx.validateCoordinates());
         }
     }
@@ -98,15 +124,24 @@ function validateCoordinates(ctx) {
             const validatePart = (value, type, unit, max) => {
                 let errorMsg = "";
                 if (value !== "") {
-                    const pattern = /^\d*\.?\d*$/;
-                    if (!pattern.test(value)) {
-                        errorMsg = `${type} ${unit} must be a positive number`;
+                    // Accept negative numbers for absolute, only positive for cardinal
+                    const pattern = isCardinal ? /^\d*\.?\d*$/ : /^-?\d*\.?\d*$/;
+                    if (!pattern.test(value) || (isCardinal && value.includes('-'))) {
+                        errorMsg = `${type} ${unit} must be a ${isCardinal ? "positive number" : "number"}`;
                     } else if (value !== ".") {
                         const num = parseFloat(value);
                         if (isNaN(num)) {
-                            errorMsg = `${type} ${unit} must be a positive number`;
-                        } else if (num < 0 || num > max || (unit !== 'degrees' && num >= 60)) {
-                            const range = unit === 'degrees' ? `0° and ${max}°` : `0${unit === 'minutes' ? "'" : '"'} and 60${unit === 'minutes' ? "'" : '"'}`;
+                            errorMsg = `${type} ${unit} must be a ${isCardinal ? "positive number" : "number"}`;
+                        } else if (
+                            (isCardinal && (num < 0 || num > max || (unit !== 'degrees' && num >= 60))) ||
+                            (!isCardinal && ((unit === 'degrees' && (num < -max || num > max)) || (unit !== 'degrees' && (num < 0 || num >= 60))))
+                        ) {
+                            let range;
+                            if (unit === 'degrees') {
+                                range = isCardinal ? `0° and ${max}°` : `-${max}° and ${max}°`;
+                            } else {
+                                range = `0${unit === 'minutes' ? "'" : '"'} and 60${unit === 'minutes' ? "'" : '"'}`;
+                            }
                             errorMsg = `${type} ${unit} must be between ${range}`;
                         }
                     }
