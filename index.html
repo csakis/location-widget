@@ -342,6 +342,8 @@
                             if (this.latDeg !== "") this.latDeg = Math.abs(parseFloat(this.latDeg) || 0).toString();
                             if (this.lonDeg !== "") this.lonDeg = Math.abs(parseFloat(this.lonDeg) || 0).toString();
                         }
+                        // Defer validation until after DOM/model updates
+                        requestAnimationFrame(() => this.validateCoordinates());
                     } else if (newStyle === 'absolute') {
                         // Convert from cardinal to absolute values
                         if (this.degFormat === 'DD') {
@@ -363,8 +365,8 @@
                             }
                         }
                         // DMM/DMS: no sign, direction only
+                        requestAnimationFrame(() => this.validateCoordinates());
                     }
-                    this.validateCoordinates();
                 }
             },
             validateCoordinates() {
