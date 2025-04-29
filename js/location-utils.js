@@ -8,81 +8,69 @@ function debounce(ctx, fn, key, delay = 500) {
     }, delay);
 }
 
+function setDirAndAbs(deg, negDir, posDir) {
+    const num = parseFloat(deg);
+    return isNaN(num)
+        ? { dir: posDir, val: deg }
+        : { dir: num < 0 ? negDir : posDir, val: Math.abs(num).toString() };
+}
+
+function setSigned(deg, dir, negDir) {
+    let num = Math.abs(parseFloat(deg) || 0);
+    if (dir === negDir) num = -num;
+    return num.toString();
+}
+
 function handleCoordStyleChange(ctx, newStyle) {
     // Only convert if switching between absolute/cardinal in deg format
-    if (ctx.format === 'deg' && ctx.degFormat) {
-        if (newStyle === 'cardinal') {
-            // Convert from absolute to cardinal direction
-            if (ctx.degFormat === 'DD') {
-                if (ctx.latValue !== "") {
-                    const latNum = parseFloat(ctx.latValue);
-                    if (!isNaN(latNum)) {
-                        ctx.latDirection = latNum < 0 ? 'S' : 'N';
-                        ctx.latValue = Math.abs(latNum).toString();
-                    }
-                }
-                if (ctx.lonValue !== "") {
-                    const lonNum = parseFloat(ctx.lonValue);
-                    if (!isNaN(lonNum)) {
-                        ctx.lonDirection = lonNum < 0 ? 'W' : 'E';
-                        ctx.lonValue = Math.abs(lonNum).toString();
-                    }
-                }
-            } else { // DMM or DMS
-                // Latitude
-                if (ctx.latDeg !== "") {
-                    const latNum = parseFloat(ctx.latDeg);
-                    if (!isNaN(latNum)) {
-                        ctx.latDirection = latNum < 0 ? 'S' : 'N';
-                        ctx.latDeg = Math.abs(latNum).toString();
-                    }
-                }
-                // Longitude
-                if (ctx.lonDeg !== "") {
-                    const lonNum = parseFloat(ctx.lonDeg);
-                    if (!isNaN(lonNum)) {
-                        ctx.lonDirection = lonNum < 0 ? 'W' : 'E';
-                        ctx.lonDeg = Math.abs(lonNum).toString();
-                    }
-                }
+    if (ctx.format !== 'deg' || !ctx.degFormat) return;
+
+    if (newStyle === 'cardinal') {
+        if (ctx.degFormat === 'DD') {
+            if (ctx.latValue !== "") {
+                const { dir, val } = setDirAndAbs(ctx.latValue, 'S', 'N');
+                ctx.latDirection = dir;
+                ctx.latValue = val;
             }
-            requestAnimationFrame(() => ctx.validateCoordinates());
-        } else if (newStyle === 'absolute') {
-            // Convert from cardinal to absolute values
-            if (ctx.degFormat === 'DD') {
-                if (ctx.latValue !== "") {
-                    let latNum = parseFloat(ctx.latValue);
-                    if (!isNaN(latNum)) {
-                        latNum = Math.abs(latNum);
-                        if (ctx.latDirection === 'S') latNum = -latNum;
-                        ctx.latValue = latNum.toString();
-                    }
-                }
-                if (ctx.lonValue !== "") {
-                    let lonNum = parseFloat(ctx.lonValue);
-                    if (!isNaN(lonNum)) {
-                        lonNum = Math.abs(lonNum);
-                        if (ctx.lonDirection === 'W') lonNum = -lonNum;
-                        ctx.lonValue = lonNum.toString();
-                    }
-                }
-            } else { // DMM or DMS
-                // Latitude
-                if (ctx.latDeg !== "") {
-                    let latNum = Math.abs(parseFloat(ctx.latDeg) || 0);
-                    if (ctx.latDirection === 'S') latNum = -latNum;
-                    ctx.latDeg = latNum.toString();
-                }
-                // Longitude
-                if (ctx.lonDeg !== "") {
-                    let lonNum = Math.abs(parseFloat(ctx.lonDeg) || 0);
-                    if (ctx.lonDirection === 'W') lonNum = -lonNum;
-                    ctx.lonDeg = lonNum.toString();
-                }
+            if (ctx.lonValue !== "") {
+                const { dir, val } = setDirAndAbs(ctx.lonValue, 'W', 'E');
+                ctx.lonDirection = dir;
+                ctx.lonValue = val;
             }
-            requestAnimationFrame(() => ctx.validateCoordinates());
+        } else { // DMM or DMS
+            if (ctx.latDeg !== "") {
+                const { dir, val } = setDirAndAbs(ctx.latDeg, 'S', 'N');
+                ctx.latDirection = dir;
+                ctx.latDeg = val;
+            }
+            if (ctx.lonDeg !== "") {
+                const { dir, val } = setDirAndAbs(ctx.lonDeg, 'W', 'E');
+                ctx.lonDirection = dir;
+                ctx.lonDeg = val;
+            }
+        }
+    } else if (newStyle === 'absolute') {
+        if (ctx.degFormat === 'DD') {
+            if (ctx.latValue !== "") ctx.latValue = setSigned(ctx.latValue, ctx.latDirection, 'S');
+            if (ctx.lonValue !== "") ctx.lonValue = setSigned(ctx.lonValue, ctx.lonDirection, 'W');
+        } else { // DMM or DMS
+            if (ctx.latDeg !== "") ctx.latDeg = setSigned(ctx.latDeg, ctx.latDirection, 'S');
+            if (ctx.lonDeg !== "") ctx.lonDeg = setSigned(ctx.lonDeg, ctx.lonDirection, 'W');
         }
     }
+    requestAnimationFrame(() => ctx.validateCoordinates());
+}
+
+function validateNumber(val, type, min, max, allowNegative) {
+    if (val === "" || val === "-" || val === "." || val === "-." || val === "+." || val === "+") return "";
+    const pattern = allowNegative ? /^-?\d*\.?\d*$/ : /^\d*\.?\d*$/;
+    if (!pattern.test(val) || (!allowNegative && val.includes('-'))) {
+        return `${type} must be a ${allowNegative ? "number" : "positive number"}`;
+    }
+    const num = parseFloat(val);
+    if (isNaN(num)) return `${type} must be a ${allowNegative ? "number" : "positive number"}`;
+    if (num < min || num > max) return `${type} must be between ${min} and ${max}`;
+    return "";
 }
 
 function validateCoordinates(ctx) {
@@ -91,19 +79,6 @@ function validateCoordinates(ctx) {
     if (!ctx.format) return;
     if (ctx.format === "deg") {
         if (!ctx.degFormat) return;
-
-        // Helper for DD, DMM, DMS
-        function validateNumber(val, type, min, max, allowNegative) {
-            if (val === "" || val === "-" || val === "." || val === "-." || val === "+." || val === "+") return "";
-            const pattern = allowNegative ? /^-?\d*\.?\d*$/ : /^\d*\.?\d*$/;
-            if (!pattern.test(val) || (!allowNegative && val.includes('-'))) {
-                return `${type} must be a ${allowNegative ? "number" : "positive number"}`;
-            }
-            const num = parseFloat(val);
-            if (isNaN(num)) return `${type} must be a ${allowNegative ? "number" : "positive number"}`;
-            if (num < min || num > max) return `${type} must be between ${min} and ${max}`;
-            return "";
-        }
 
         if (ctx.degFormat === "DD") {
             ctx.errors.lat = validateNumber(
