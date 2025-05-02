@@ -21,6 +21,46 @@ function setSigned(deg, dir, negDir) {
     return num.toString();
 }
 
+// Converts decimal degrees to degrees, minutes, seconds
+function ddToDms(dd) {
+    const abs = Math.abs(parseFloat(dd));
+    const deg = Math.floor(abs);
+    const minFloat = (abs - deg) * 60;
+    const min = Math.floor(minFloat);
+    const sec = (minFloat - min) * 60;
+    return { deg, min, sec };
+}
+
+// Converts decimal degrees to degrees and decimal minutes
+function ddToDmm(dd) {
+    const abs = Math.abs(parseFloat(dd));
+    const deg = Math.floor(abs);
+    const min = (abs - deg) * 60;
+    return { deg, min };
+}
+
+// Converts DMS (deg, min, sec) to decimal degrees
+function dmsToDd(deg, min, sec, sign = 1) {
+    return sign * (Math.abs(parseFloat(deg)) + (parseFloat(min) || 0) / 60 + (parseFloat(sec) || 0) / 3600);
+}
+
+// Converts DMM (deg, min) to decimal degrees
+function dmmToDd(deg, min, sign = 1) {
+    return sign * (Math.abs(parseFloat(deg)) + (parseFloat(min) || 0) / 60);
+}
+
+// Converts DMS to DMM
+function dmsToDmm(deg, min, sec, sign = 1) {
+    const dd = dmsToDd(deg, min, sec, sign);
+    return ddToDmm(dd);
+}
+
+// Converts DMM to DMS
+function dmmToDms(deg, min, sign = 1) {
+    const dd = dmmToDd(deg, min, sign);
+    return ddToDms(dd);
+}
+
 function handleCoordStyleChange(ctx, newStyle) {
     // Only convert if switching between absolute/cardinal in deg format
     if (ctx.format !== 'deg' || !ctx.degFormat) return;
