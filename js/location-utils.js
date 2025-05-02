@@ -98,7 +98,7 @@ function handleCoordStyleChange(ctx, newStyle) {
             if (ctx.lonDeg !== "") ctx.lonDeg = setSigned(ctx.lonDeg, ctx.lonDirection, 'W');
         }
     }
-    requestAnimationFrame(() => ctx.validateCoordinates());
+    requestAnimationFrame(() => ctx.validateCoordinatesUI());
 }
 
 function validateNumber(val, type, min, max, allowNegative) {

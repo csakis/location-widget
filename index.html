@@ -56,9 +56,8 @@
                                                     <label
                                                         class="label is-small mr-2 is-flex-grow-0 is-align-self-center">Lat:</label>
                                                     <input class="input" :class="{'is-danger': errors.lat}" type="text"
-                                                        :placeholder="getPlaceholder('lat')" v-model="latValue"
-                                                        @input="validateInputLazy($event, 'lat', 'DD')"
-                                                        @blur="validateCoordinates()">
+                                                        v-model="latValue" @input="validateInputLazy($event, 'lat', 'DD')"
+                                                        @blur="validateCoordinatesUI('lat', 'DD')">
                                                     <button v-if="coordStyle === 'cardinal'" class="button"
                                                         @click="toggleLatDirection">
                                                         {{latDirection}}
@@ -71,14 +70,14 @@
                                                     <label
                                                         class="label is-small mr-2 is-flex-grow-0 is-align-self-center">Lat:</label>
                                                     <input class="input" :class="{'is-danger': errors.lat}" type="text"
-                                                        placeholder="37" style="width: 4rem;" v-model="latDeg"
+                                                        style="width: 4rem;" v-model="latDeg"
                                                         @input="validateInputLazy($event, 'lat', 'deg')"
-                                                        @blur="validateCoordinates()">
+                                                        @blur="validateCoordinatesUI('lat', 'deg')">
                                                     <span>°</span>
                                                     <input class="input" :class="{'is-danger': errors.lat}" type="text"
-                                                        placeholder="46.494" style="width: 6rem;" v-model="latMin"
+                                                        style="width: 6rem;" v-model="latMin"
                                                         @input="validateInputLazy($event, 'lat', 'min')"
-                                                        @blur="validateCoordinates()">
+                                                        @blur="validateCoordinatesUI('lat', 'min')">
                                                     <span>'</span>
                                                     <button v-if="coordStyle === 'cardinal'" class="button"
                                                         @click="toggleLatDirection">
@@ -91,19 +90,19 @@
                                                     <label
                                                         class="label is-small mr-2 is-flex-grow-0 is-align-self-center">Lat:</label>
                                                     <input class="input" :class="{'is-danger': errors.lat}" type="text"
-                                                        placeholder="37" style="width: 4rem;" v-model="latDeg"
+                                                        style="width: 4rem;" v-model="latDeg"
                                                         @input="validateInputLazy($event, 'lat', 'deg')"
-                                                        @blur="validateCoordinates()">
+                                                        @blur="validateCoordinatesUI('lat', 'deg')">
                                                     <span>°</span>
                                                     <input class="input" :class="{'is-danger': errors.lat}" type="text"
-                                                        placeholder="46" style="width: 4rem;" v-model="latMin"
+                                                        style="width: 4rem;" v-model="latMin"
                                                         @input="validateInputLazy($event, 'lat', 'min')"
-                                                        @blur="validateCoordinates()">
+                                                        @blur="validateCoordinatesUI('lat', 'min')">
                                                     <span>'</span>
                                                     <input class="input" :class="{'is-danger': errors.lat}" type="text"
-                                                        placeholder="29.64" style="width: 5rem;" v-model="latSec"
+                                                        style="width: 5rem;" v-model="latSec"
                                                         @input="validateInputLazy($event, 'lat', 'sec')"
-                                                        @blur="validateCoordinates()">
+                                                        @blur="validateCoordinatesUI('lat', 'sec')">
                                                     <span>"</span>
                                                     <button v-if="coordStyle === 'cardinal'" class="button"
                                                         @click="toggleLatDirection">
@@ -138,9 +137,8 @@
                                                     <label
                                                         class="label is-small mr-2 is-flex-grow-0 is-align-self-center">Lon:</label>
                                                     <input class="input" :class="{'is-danger': errors.lon}" type="text"
-                                                        :placeholder="getPlaceholder('lon')" v-model="lonValue"
-                                                        @input="validateInputLazy($event, 'lon', 'DD')"
-                                                        @blur="validateCoordinates()">
+                                                        v-model="lonValue" @input="validateInputLazy($event, 'lon', 'DD')"
+                                                        @blur="validateCoordinatesUI('lon', 'DD')">
                                                     <button v-if="coordStyle === 'cardinal'" class="button"
                                                         @click="toggleLonDirection">
                                                         {{lonDirection}}
@@ -153,14 +151,14 @@
                                                     <label
                                                         class="label is-small mr-2 is-flex-grow-0 is-align-self-center">Lon:</label>
                                                     <input class="input" :class="{'is-danger': errors.lon}" type="text"
-                                                        placeholder="122" style="width: 4rem;" v-model="lonDeg"
+                                                        style="width: 4rem;" v-model="lonDeg"
                                                         @input="validateInputLazy($event, 'lon', 'deg')"
-                                                        @blur="validateCoordinates()">
+                                                        @blur="validateCoordinatesUI('lon', 'deg')">
                                                     <span>°</span>
                                                     <input class="input" :class="{'is-danger': errors.lon}" type="text"
-                                                        placeholder="25.164" style="width: 6rem;" v-model="lonMin"
+                                                        style="width: 6rem;" v-model="lonMin"
                                                         @input="validateInputLazy($event, 'lon', 'min')"
-                                                        @blur="validateCoordinates()">
+                                                        @blur="validateCoordinatesUI('lon', 'min')">
                                                     <span>'</span>
                                                     <button v-if="coordStyle === 'cardinal'" class="button"
                                                         @click="toggleLonDirection">
@@ -174,19 +172,19 @@
                                                     <label
                                                         class="label is-small mr-2 is-flex-grow-0 is-align-self-center">Lon:</label>
                                                     <input class="input" :class="{'is-danger': errors.lon}" type="text"
-                                                        placeholder="122" style="width: 4rem;" v-model="lonDeg"
+                                                        style="width: 4rem;" v-model="lonDeg"
                                                         @input="validateInputLazy($event, 'lon', 'deg')"
-                                                        @blur="validateCoordinates()">
+                                                        @blur="validateCoordinatesUI('lon', 'deg')">
                                                     <span>°</span>
                                                     <input class="input" :class="{'is-danger': errors.lon}" type="text"
-                                                        placeholder="25" style="width: 4rem;" v-model="lonMin"
+                                                        style="width: 4rem;" v-model="lonMin"
                                                         @input="validateInputLazy($event, 'lon', 'min')"
-                                                        @blur="validateCoordinates()">
+                                                        @blur="validateCoordinatesUI('lon', 'min')">
                                                     <span>'</span>
                                                     <input class="input" :class="{'is-danger': errors.lon}" type="text"
-                                                        placeholder="09.84" style="width: 5rem;" v-model="lonSec"
+                                                        style="width: 5rem;" v-model="lonSec"
                                                         @input="validateInputLazy($event, 'lon', 'sec')"
-                                                        @blur="validateCoordinates()">
+                                                        @blur="validateCoordinatesUI('lon', 'sec')">
                                                     <span>"</span>
                                                     <button v-if="coordStyle === 'cardinal'" class="button"
                                                         @click="toggleLonDirection">
@@ -221,7 +219,7 @@
                                 <div v-else-if="format === 'utm'" class="control" style="width: 100%;">
                                     <input class="input" :class="{'is-danger': errors.utm}" type="text"
                                         :placeholder="getPlaceholder('utm')" v-model="coordinateValue"
-                                        @input="validateInputLazy($event, 'utm')" @blur="validateCoordinates()">
+                                        @input="validateInputLazy($event, 'utm')" @blur="validateCoordinatesUI('utm')">
                                     <p class="help">13S 501736 4393126 (Denver, CO)</p>
                                     <p class="help is-danger">{{errors.utm}}</p>
                                 </div>
@@ -230,7 +228,7 @@
                                 <div v-else-if="format === 'mgrs'" class="control" style="width: 100%;">
                                     <input class="input" :class="{'is-danger': errors.mgrs}" type="text"
                                         :placeholder="getPlaceholder('mgrs')" v-model="coordinateValue"
-                                        @input="validateInputLazy($event, 'mgrs')" @blur="validateCoordinates()">
+                                        @input="validateInputLazy($event, 'mgrs')" @blur="validateCoordinatesUI('mgrs')">
                                     <p class="help">13STD 01736 93126 (Denver, CO)</p>
                                     <p class="help is-danger">{{errors.mgrs}}</p>
                                 </div>
@@ -250,23 +248,23 @@
                 <!-- Coordinate display box -->
                 <div class="box mb-0" style=" min-width: 300px;">
                     <div class="is-flex is-justify-content-space-between">
-                        <strong>Dec. Deg.:</strong>
+                        <strong>DD: </strong>
                         <span>{{computedDD}}</span>
                     </div>
                     <div class=" is-flex is-justify-content-space-between">
-                        <strong>Deg, Min, Sec:</strong>
+                        <strong>DMS: </strong>
                         <span>{{computedDMS}}</span>
                     </div>
                     <div class="is-flex is-justify-content-space-between">
-                        <strong>Deg, Dec Min:</strong>
+                        <strong>DDM: </strong>
                         <span>{{computedDMM}}</span>
                     </div>
                     <div class="is-flex is-justify-content-space-between">
-                        <strong>UTM:</strong>
+                        <strong>UTM: </strong>
                         <span>{{computedUTM}}</span>
                     </div>
                     <div class="is-flex is-justify-content-space-between">
-                        <strong>MGRS:</strong>
+                        <strong>MGRS: </strong>
                         <span>{{computedMGRS}}</span>
                     </div>
                 </div>
@@ -307,12 +305,14 @@
             },
             validateInputLazy(event, field, subfield) {
                 const debounceKey = subfield ? `${field}-${subfield}` : field;
-                debounce(this, this.validateCoordinates, debounceKey);
+                debounce(this, () => this.validateCoordinatesUI(field, subfield), debounceKey);
             },
             handleCoordStyleChange(newStyle) {
                 handleCoordStyleChange(this, newStyle);
             },
-            validateCoordinates() {
+            validateCoordinatesUI(field, subfield) {
+                // You can use field and subfield to perform field-specific validation if needed
+                // For now, just call the main validation function
                 validateCoordinates(this);
             },
             getPlaceholder(type) {
