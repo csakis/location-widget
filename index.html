@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <link rel="stylesheet" href="css/bulma.css">
+    <link rel="stylesheet" href="css/bulma.min.css">
     <title>Location</title>
 </head>
 
@@ -16,13 +16,14 @@
             <legend class="is-size-3">Location</legend>
             <div class="is-flex" style="gap: 1rem;">
                 <div class="box control is-flex is-justify-content-space-between mb-0">
-                    <div class="is-flex is-flex-direction-column">
+                    <div class="is-flex is-flex-direction-column" style="width: 20rem;">
                         <label>
-                            <input type="radio" name="format" value="deg" v-model="format">
+                            <input type="radio" name="format" value="deg" v-model="format" @change="handleFormatChange">
                             <span>Latitude/Longitude</span>
                         </label>
                         <div class="select is-primary" v-if="format === 'deg'" style="width: 100%;">
-                            <select v-model="degFormat" :disabled="format !== 'deg'" style="width: 100%;">
+                            <select v-model="degFormat" :disabled="format !== 'deg'" style="width: 100%;"
+                                @change="handleDegFormatChange">
                                 <option value="" disabled selected>Select format</option>
                                 <option value="DD">Decimal Degrees</option>
                                 <option value="DMM">Degrees Decimal Minutes</option>
@@ -111,22 +112,7 @@
                                                 </div>
                                             </div>
                                             <p class="help is-danger" v-if="degFormat">{{errors.lat}}</p>
-                                            <p class="help" v-if="degFormat === 'DD' && coordStyle === 'absolute' && !errors.lat">
-                                                Latitude: 39.7392 (Denver, CO)</p>
-                                            <p class="help" v-if="degFormat === 'DD' && coordStyle === 'cardinal' && !errors.lat">
-                                                Latitude: 39.7392 N (Denver, CO)</p>
-                                            <p class="help"
-                                                v-if="degFormat === 'DMS' && coordStyle === 'absolute' && !errors.lat">Latitude:
-                                                39° 44' 21.12" (Denver, CO)</p>
-                                            <p class="help"
-                                                v-if="degFormat === 'DMS' && coordStyle === 'cardinal' && !errors.lat">Latitude:
-                                                39° 44' 21.12" N (Denver, CO)</p>
-                                            <p class="help"
-                                                v-if="degFormat === 'DMM' && coordStyle === 'absolute' && !errors.lat">Latitude:
-                                                39° 44.352' (Denver, CO)</p>
-                                            <p class="help"
-                                                v-if="degFormat === 'DMM' && coordStyle === 'cardinal' && !errors.lat">Latitude:
-                                                39° 44.352' N (Denver, CO)</p>
+                                            <p class="help" v-if="degFormat && !errors.lat">{{latExample}}</p>
                                         </div>
 
                                         <!-- Longitude group -->
@@ -193,22 +179,7 @@
                                                 </div>
                                             </div>
                                             <p class="help is-danger" v-if="degFormat">{{errors.lon}}</p>
-                                            <p class="help" v-if="degFormat === 'DD' && coordStyle === 'absolute' && !errors.lon">
-                                                Longitude: -104.9903 (Denver, CO)</p>
-                                            <p class="help" v-if="degFormat === 'DD' && coordStyle === 'cardinal' && !errors.lon">
-                                                Longitude: 104.9903 W (Denver, CO)</p>
-                                            <p class="help"
-                                                v-if="degFormat === 'DMS' && coordStyle === 'absolute' && !errors.lon">Longitude:
-                                                -104° 59' 25.08" (Denver, CO)</p>
-                                            <p class="help"
-                                                v-if="degFormat === 'DMS' && coordStyle === 'cardinal' && !errors.lon">Longitude:
-                                                104° 59' 25.08" W (Denver, CO)</p>
-                                            <p class="help"
-                                                v-if="degFormat === 'DMM' && coordStyle === 'absolute' && !errors.lon">Longitude:
-                                                -104° 59.418' (Denver, CO)</p>
-                                            <p class="help"
-                                                v-if="degFormat === 'DMM' && coordStyle === 'cardinal' && !errors.lon">Longitude:
-                                                104° 59.418' W (Denver, CO)</p>
+                                            <p class="help" v-if="degFormat && !errors.lon">{{lonExample}}</p>
                                         </div>
                                     </div>
 
@@ -236,11 +207,11 @@
                         </div>
                     </div>
                     <label class="mr-3">
-                        <input type="radio" name="format" value="utm" v-model="format">
+                        <input type="radio" name="format" value="utm" v-model="format" @change="handleFormatChange">
                         <span class="ml-2">UTM</span>
                     </label>
                     <label>
-                        <input type="radio" name="format" value="mgrs" v-model="format">
+                        <input type="radio" name="format" value="mgrs" v-model="format" @change="handleFormatChange">
                         <span class="ml-2">MGRS</span>
                     </label>
                 </div>
@@ -249,23 +220,23 @@
                 <div class="box mb-0" style=" min-width: 300px;">
                     <div class="is-flex is-justify-content-space-between">
                         <strong>DD: </strong>
-                        <span>{{computedDD}}</span>
+                        <span>{{display.dd}}</span>
                     </div>
                     <div class=" is-flex is-justify-content-space-between">
                         <strong>DMS: </strong>
-                        <span>{{computedDMS}}</span>
+                        <span>{{display.dms}}</span>
                     </div>
                     <div class="is-flex is-justify-content-space-between">
                         <strong>DDM: </strong>
-                        <span>{{computedDMM}}</span>
+                        <span>{{display.dmm}}</span>
                     </div>
                     <div class="is-flex is-justify-content-space-between">
                         <strong>UTM: </strong>
-                        <span>{{computedUTM}}</span>
+                        <span>{{display.utm}}</span>
                     </div>
                     <div class="is-flex is-justify-content-space-between">
                         <strong>MGRS: </strong>
-                        <span>{{computedMGRS}}</span>
+                        <span>{{display.mgrs}}</span>
                     </div>
                 </div>
             </div>
@@ -290,6 +261,7 @@
             latDirection: "N",
             lonDirection: "W",
             coordinateValue: "",
+            coords: null,
             errors: {
                 lat: "",
                 lon: "",
@@ -297,9 +269,6 @@
                 mgrs: ""
             },
             placeholders: {
-                DD: { base: ["37.7749", "122.4194"] },
-                DMS: { base: ["37° 46' 29.64\"", "122° 25' 09.84\""] },
-                DMM: { base: ["37° 46.494'", "122° 25.164'"] },
                 utm: "13T 500000 4320000",
                 mgrs: "13T VL 12345 67890"
             },
@@ -310,19 +279,32 @@
             handleCoordStyleChange(newStyle) {
                 handleCoordStyleChange(this, newStyle);
             },
+            // When the user switches the top-level format or the deg sub-format,
+            // prefill the newly shown fields with the last known coordinate
+            // converted into that format.
+            handleFormatChange() {
+                requestAnimationFrame(() => {
+                    populateInputs(this, this.coords);
+                    validateCoordinates(this);
+                });
+            },
+            handleDegFormatChange() {
+                requestAnimationFrame(() => {
+                    populateInputs(this, this.coords);
+                    validateCoordinates(this);
+                });
+            },
             validateCoordinatesUI(field, subfield) {
-                // You can use field and subfield to perform field-specific validation if needed
-                // For now, just call the main validation function
+                // Validation runs the error checks; the display panel derives every
+                // format reactively from the current input via the computed getters.
                 validateCoordinates(this);
+                // Remember the latest valid coordinate so we can carry it across
+                // a format switch and prefill the new fields.
+                const resolved = getDecimalDegrees(this);
+                if (resolved) this.coords = resolved;
             },
             getPlaceholder(type) {
-                if (type === 'utm') return this.placeholders.utm;
-                if (type === 'mgrs') return this.placeholders.mgrs;
-                if (!this.degFormat) return "Select format first";
-                const idx = type === 'lat' ? 0 : 1;
-                const value = this.placeholders[this.degFormat].base[idx];
-                return this.coordStyle === 'absolute' ?
-                    ((type === 'lat' ? '+' : '-') + value) : value;
+                return this.placeholders[type] || '';
             },
             toggleLatDirection() {
                 this.latDirection = this.latDirection === 'N' ? 'S' : 'N';
@@ -331,34 +313,41 @@
                 this.lonDirection = this.lonDirection === 'E' ? 'W' : 'E';
             },
 
-            // Computed display properties
-            get computedDD() {
-                if (this.format !== 'deg' || !this.degFormat) return '—';
-                return `${this.latValue}°, ${this.lonValue}°`;
+            // Example hint shown under each field (Denver, CO reference point).
+            get latExample() {
+                return this.exampleHint('lat');
+            },
+            get lonExample() {
+                return this.exampleHint('lon');
+            },
+            exampleHint(axis) {
+                if (this.format !== 'deg' || !this.degFormat) return '';
+                const samples = {
+                    DD: { lat: '39.7392', lon: '104.9903' },
+                    DMS: { lat: '39° 44\' 21.12"', lon: '104° 59\' 25.08"' },
+                    DMM: { lat: "39° 44.352'", lon: "104° 59.418'" }
+                };
+                const s = samples[this.degFormat];
+                if (!s) return '';
+                const cardinal = this.coordStyle === 'cardinal';
+                if (axis === 'lat') {
+                    return `Latitude: ${s.lat}${cardinal ? ' N' : ''} (Denver, CO)`;
+                }
+                return `Longitude: ${cardinal ? s.lon + ' W' : '-' + s.lon} (Denver, CO)`;
             },
 
-            get computedDMS() {
-                if (this.format !== 'deg' || !this.degFormat) return '—';
-                const lat = this.latDeg ? `${this.latDeg}° ${this.latMin}' ${this.latSec}"` : '—';
-                const lon = this.lonDeg ? `${this.lonDeg}° ${this.lonMin}' ${this.lonSec}"` : '—';
-                return `${lat} ${this.latDirection}, ${lon} ${this.lonDirection}`;
-            },
-
-            get computedDMM() {
-                if (this.format !== 'deg' || !this.degFormat) return '—';
-                const lat = this.latDeg ? `${this.latDeg}° ${this.latMin}'` : '—';
-                const lon = this.lonDeg ? `${this.lonDeg}° ${this.lonMin}'` : '—';
-                return `${lat} ${this.latDirection}, ${lon} ${this.lonDirection}`;
-            },
-
-            get computedUTM() {
-                if (this.format !== 'utm' || !this.coordinateValue) return '—';
-                return this.coordinateValue;
-            },
-
-            get computedMGRS() {
-                if (this.format !== 'mgrs' || !this.coordinateValue) return '—';
-                return this.coordinateValue;
+            // Resolve the canonical coordinate once, then derive every display
+            // string from it (petite-vue re-runs this per render but the costly
+            // parse/convert now happens a single time instead of five times).
+            get display() {
+                const c = getDecimalDegrees(this);
+                return {
+                    dd: formatDD(c),
+                    dms: formatDMS(c),
+                    dmm: formatDMM(c),
+                    utm: formatUTM(c),
+                    mgrs: formatMGRS(c)
+                };
             },
 
 

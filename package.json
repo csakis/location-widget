@@ -1,0 +1,8 @@
+{
+    "name": "location-widget",
+    "version": "1.0.0",
+    "description": "Browser widget for entering and converting geographic coordinates between DD, DMM, DMS, UTM and MGRS.",
+    "scripts": {
+        "test": "node --test"
+    }
+}
